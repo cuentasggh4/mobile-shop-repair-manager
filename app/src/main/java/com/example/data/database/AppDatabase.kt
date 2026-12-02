@@ -31,7 +31,7 @@ import com.example.data.entity.SupplierEntity
         CashMovementEntity::class,
         PriceItemEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -154,6 +154,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v11: technician, per-job warranty and evidence photos on job cards.
+        val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE job_cards ADD COLUMN technician TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE job_cards ADD COLUMN warrantyDays INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE job_cards ADD COLUMN warrantyUntil INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE job_cards ADD COLUMN photosCsv TEXT NOT NULL DEFAULT ''")
+                // Already delivered jobs get the default 90-day warranty counted from delivery.
+                db.execSQL(
+                    "UPDATE job_cards SET warrantyUntil = COALESCE(deliveredAt, updatedAt) + 90 * 86400000 " +
+                        "WHERE stage = 'DELIVERED'"
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -163,7 +178,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "mobile_repair_shop.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                  .fallbackToDestructiveMigration()
                  .build()
                 INSTANCE = instance

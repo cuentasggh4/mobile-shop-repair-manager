@@ -12,8 +12,8 @@ android {
     applicationId = "com.aistudio.mobilerepair.kzptqr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 10
-    versionName = "1.9"
+    versionCode = 11
+    versionName = "2.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -112,6 +112,7 @@ dependencies {
   implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.pdfbox.android)
   implementation(libs.play.services.code.scanner)
+  implementation(libs.zxing.core)
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

@@ -16,7 +16,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Recycling
 import androidx.compose.material.icons.filled.PointOfSale
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.Savings
@@ -97,6 +99,22 @@ fun StoreHubScreen(
                         title = stringResource(R.string.store_quoter),
                         description = stringResource(R.string.store_quoter_desc),
                         onClick = { viewModel.navigateTo(AppScreen.QUOTER) }
+                    )
+                }
+                item {
+                    HubEntry(
+                        icon = Icons.Default.Insights,
+                        title = stringResource(R.string.v2_insights_title),
+                        description = stringResource(R.string.v2_insights_desc),
+                        onClick = { viewModel.navigateTo(AppScreen.INSIGHTS) }
+                    )
+                }
+                item {
+                    HubEntry(
+                        icon = Icons.Default.Recycling,
+                        title = stringResource(R.string.v2_donor_title),
+                        description = stringResource(R.string.v2_donor_desc),
+                        onClick = { viewModel.navigateTo(AppScreen.DONORS) }
                     )
                 }
                 item {

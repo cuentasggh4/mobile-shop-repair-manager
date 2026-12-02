@@ -60,7 +60,9 @@ enum class AppScreen {
     POS,
     CASH_REGISTER,
     REPORTS,
-    QUOTER
+    QUOTER,
+    INSIGHTS,
+    DONORS
 }
 
 data class DashboardKpis(
@@ -489,6 +491,8 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
             AppScreen.POS,
             AppScreen.CASH_REGISTER,
             AppScreen.QUOTER,
+            AppScreen.INSIGHTS,
+            AppScreen.DONORS,
             AppScreen.REPORTS -> {
                 currentScreen = AppScreen.STORE_HUB
                 true
@@ -691,7 +695,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 val existingJob = selectedJob ?: repository.getJobById(id).first()
                 repository.updateJobStage(id, stage, note)
                 statusUpdateNote = ""
-                if (stage == RepairStage.READY_FOR_PICKUP) {
+                if (stage == RepairStage.READY_FOR_PICKUP || com.example.util.V2Prefs.waAutoPrompt(getApplication())) {
                     // Remind the shop to tell the customer (message includes the pickup deadline).
                     repository.getJobById(id).first()?.let { prepareWhatsAppMessage(it) }
                 }
@@ -737,6 +741,9 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                     deliveryNote = deliveryNote
                 )
                 showDeliveryHandoverDialog = false
+                if (com.example.util.V2Prefs.waAutoPrompt(getApplication())) {
+                    repository.getJobById(id).first()?.let { prepareWhatsAppMessage(it) }
+                }
                 onSuccess()
             } catch (e: Exception) {
                 _errorMessage.value = "Failed completing delivery: ${e.message}"
@@ -752,6 +759,53 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 showPaymentDialog = false
             } catch (e: Exception) {
                 _errorMessage.value = "Failed saving payment: ${e.message}"
+            }
+        }
+    }
+
+    fun setJobTechnician(technician: String) {
+        val id = selectedJobId ?: return
+        viewModelScope.launch {
+            try {
+                repository.updateJobTechnician(id, technician)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed saving technician: ${e.message}"
+            }
+        }
+    }
+
+    fun setJobWarrantyDays(days: Int) {
+        val id = selectedJobId ?: return
+        viewModelScope.launch {
+            try {
+                repository.updateJobWarranty(id, days)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed saving warranty: ${e.message}"
+            }
+        }
+    }
+
+    fun addJobPhoto(fileName: String) {
+        val id = selectedJobId ?: return
+        viewModelScope.launch {
+            try {
+                val current = (repository.getJobById(id).first()?.photoFiles ?: emptyList())
+                repository.updateJobPhotos(id, current + fileName)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed saving photo: ${e.message}"
+            }
+        }
+    }
+
+    fun removeJobPhoto(fileName: String) {
+        val id = selectedJobId ?: return
+        viewModelScope.launch {
+            try {
+                val current = (repository.getJobById(id).first()?.photoFiles ?: emptyList())
+                repository.updateJobPhotos(id, current.filter { it != fileName })
+                com.example.util.JobPhotos.delete(getApplication(), fileName)
+            } catch (e: Exception) {
+                _errorMessage.value = "Failed removing photo: ${e.message}"
             }
         }
     }
@@ -1055,6 +1109,13 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         showWhatsAppPreviewDialog = true
     }
 
+    /** Opens the WhatsApp preview with a free-form message (repurchase offers, quote follow-ups...). */
+    fun prepareCustomWhatsApp(job: JobCardEntity, text: String) {
+        whatsAppTargetJob = job
+        customWhatsAppText = text
+        showWhatsAppPreviewDialog = true
+    }
+
     fun updateCustomWhatsAppText(text: String) {
         customWhatsAppText = text
     }
@@ -1164,6 +1225,20 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 val profile = shopProfile.value
                 val pdfFile = repository.generateReceiptPdfFile(context, job, profile)
                 repository.printReceiptPdf(context, pdfFile, job)
+            } catch (e: Exception) {
+                Toast.makeText(context, context.getString(R.string.pdf_generate_error), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** Thermal ticket (58/80 mm) or adhesive QR label, sent to the print dialog. */
+    fun printThermal(context: Context, job: JobCardEntity, kind: com.example.util.ThermalPdf.Kind) {
+        viewModelScope.launch {
+            try {
+                val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.example.util.ThermalPdf.generate(context, job, shopProfile.value, kind)
+                }
+                repository.printReceiptPdf(context, file, job)
             } catch (e: Exception) {
                 Toast.makeText(context, context.getString(R.string.pdf_generate_error), Toast.LENGTH_SHORT).show()
             }

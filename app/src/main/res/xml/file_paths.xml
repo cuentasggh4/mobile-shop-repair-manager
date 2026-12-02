@@ -3,4 +3,7 @@
     <cache-path
         name="receipt_pdfs"
         path="receipts/" />
+    <files-path
+        name="job_photos"
+        path="job_photos/" />
 </paths>

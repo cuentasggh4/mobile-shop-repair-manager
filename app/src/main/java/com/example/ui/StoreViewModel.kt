@@ -272,6 +272,28 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
         }.catch { emit(PeriodSummary()) }
     }
 
+    // --- Buy-back / teardown ---
+    fun registerDonor(
+        deviceName: String,
+        purchasePrice: Double,
+        lines: List<com.example.data.repository.DonorLine>,
+        onDone: () -> Unit = {}
+    ) = launchSafely {
+        repository.registerDonor(deviceName, purchasePrice, lines)
+        _message.value = LanguageManager.getString(getApplication<Application>(), R.string.v2_donor_saved, lines.count { it.name.isNotBlank() })
+        onDone()
+    }
+
+    // --- CSV import ---
+    fun importInventoryCsv(text: String) = launchSafely {
+        val rows = com.example.util.CsvParser.parse(text)
+        val body = if (rows.isNotEmpty() && com.example.util.CsvParser.looksLikeHeader(rows.first())) rows.drop(1) else rows
+        val result = repository.importInventoryRows(body)
+        _message.value = LanguageManager.getString(
+            getApplication<Application>(), R.string.v2_csv_done, result.created, result.updated, result.skipped
+        )
+    }
+
     private fun launchSafely(block: suspend () -> Unit) {
         viewModelScope.launch {
             try {

@@ -54,6 +54,8 @@ import com.example.ui.screens.InventoryScreen
 import com.example.ui.screens.JobDetailScreen
 import com.example.ui.screens.PosScreen
 import com.example.ui.screens.QuoterScreen
+import com.example.ui.screens.InsightsScreen
+import com.example.ui.screens.DonorScreen
 import com.example.ui.screens.ReportsScreen
 import com.example.ui.screens.StoreHubScreen
 import com.example.ui.screens.KhataBookScreen
@@ -148,6 +150,8 @@ class MainActivity : ComponentActivity() {
                         AppScreen.CASH_REGISTER -> CashRegisterScreen(viewModel = viewModel)
                         AppScreen.REPORTS -> ReportsScreen(viewModel = viewModel)
                         AppScreen.QUOTER -> QuoterScreen(viewModel = viewModel)
+                        AppScreen.INSIGHTS -> InsightsScreen(viewModel = viewModel)
+                        AppScreen.DONORS -> DonorScreen(viewModel = viewModel)
                     }
                 }
 

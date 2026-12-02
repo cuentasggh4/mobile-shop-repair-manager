@@ -745,7 +745,11 @@ class GoogleSheetsSyncManager(
                         id = localItem.id,
                         recordUuid = uuid,
                         damageMarks = localItem.damageMarks,
-                        signatureData = localItem.signatureData
+                        signatureData = localItem.signatureData,
+                        technician = localItem.technician,
+                        warrantyDays = localItem.warrantyDays,
+                        warrantyUntil = localItem.warrantyUntil,
+                        photosCsv = localItem.photosCsv
                     )
                 )
                 pulledCount++

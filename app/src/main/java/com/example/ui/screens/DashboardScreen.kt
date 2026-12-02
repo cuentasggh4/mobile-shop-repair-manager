@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
@@ -176,6 +177,23 @@ fun DashboardScreen(
                         }
                     },
                     actions = {
+                        val scanContext = androidx.compose.ui.platform.LocalContext.current
+                        IconButton(
+                            onClick = {
+                                com.example.util.CodeScanner.scan(
+                                    scanContext,
+                                    onResult = { viewModel.onSearchQueryChanged(it) },
+                                    onError = {}
+                                )
+                            },
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.QrCodeScanner,
+                                contentDescription = stringResource(R.string.v2_scan_search),
+                                tint = shopColors.topBarContent
+                            )
+                        }
                         if (searchQuery.isNotEmpty()) {
                             IconButton(
                                 onClick = { viewModel.onSearchQueryChanged("") },
