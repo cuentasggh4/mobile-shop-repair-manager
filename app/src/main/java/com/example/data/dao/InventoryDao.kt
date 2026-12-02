@@ -45,6 +45,12 @@ interface InventoryDao {
     @Query("UPDATE inventory_parts SET quantityInStock = quantityInStock - :amount WHERE id = :id AND quantityInStock >= :amount")
     suspend fun deductStock(id: Long, amount: Int): Int
 
+    @Query("SELECT * FROM inventory_parts WHERE LOWER(partName) = LOWER(:name) LIMIT 1")
+    suspend fun findByName(name: String): InventoryPartEntity?
+
+    @Query("SELECT * FROM inventory_parts WHERE barcode = :barcode AND barcode != '' LIMIT 1")
+    suspend fun findByBarcode(barcode: String): InventoryPartEntity?
+
     @Query("SELECT COUNT(*) FROM inventory_parts")
     suspend fun getPartCount(): Int
 }

@@ -97,6 +97,7 @@ fun JobDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val discountGate = rememberDiscountGate()
     val allJobs by viewModel.allJobs.collectAsStateWithLifecycle()
     val job = allJobs.find { it.id == viewModel.selectedJobId } ?: viewModel.selectedJob
     val shopProfile by viewModel.shopProfile.collectAsStateWithLifecycle()
@@ -596,6 +597,18 @@ fun JobDetailScreen(
                 item {
                     JobPartsCard(job = job, currency = shopProfile.currencySymbol)
                 }
+                item {
+                    JobTechWarrantyCard(job = job, viewModel = viewModel, shopWarrantyDays = shopProfile.warrantyDays)
+                }
+                item {
+                    JobPhotosCard(job = job, viewModel = viewModel)
+                }
+                item {
+                    JobHistoryCard(job = job, viewModel = viewModel, currency = shopProfile.currencySymbol)
+                }
+                item {
+                    JobPrintCard(job = job, viewModel = viewModel)
+                }
 
                 // Bottom Action: Print Receipt
                 item {
@@ -807,8 +820,10 @@ fun JobDetailScreen(
                                 return@Button
                             }
                         }
-                        viewModel.recordPayment(finalCostNum, discountNum, editIsPaid, editPaymentMode)
-                        Toast.makeText(context, context.getString(R.string.toast_settlement_recorded), Toast.LENGTH_SHORT).show()
+                        discountGate.require(discountNum, job?.discount ?: 0.0) {
+                            viewModel.recordPayment(finalCostNum, discountNum, editIsPaid, editPaymentMode)
+                            Toast.makeText(context, context.getString(R.string.toast_settlement_recorded), Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier.testTag("confirm_settle_btn")
                 ) {
@@ -1186,6 +1201,7 @@ private fun DeliveryHandoverDialog(
     ) -> Unit
 ) {
     val context = LocalContext.current
+    val discountGate = rememberDiscountGate()
     val initialCost = if (job.finalCost > 0) job.finalCost else (if (job.estimatedCost > 0) job.estimatedCost else 0.0)
     var editFinalCost by rememberSaveable(job.id) { mutableStateOf(formatDecimalForInput(initialCost)) }
     var editDiscount by rememberSaveable(job.id) { mutableStateOf(formatDecimalForInput(job.discount)) }
@@ -1483,16 +1499,18 @@ private fun DeliveryHandoverDialog(
                         }
                         if (hasErr) return@Button
                     }
-                    onConfirm(
-                        validatedFinalCost,
-                        validatedDiscount,
-                        editIsPaid,
-                        editPaymentMode,
-                        pickedUpBySelf,
-                        recipientName,
-                        recipientPhone,
-                        deliveryNote
-                    )
+                    discountGate.require(validatedDiscount, job.discount) {
+                        onConfirm(
+                            validatedFinalCost,
+                            validatedDiscount,
+                            editIsPaid,
+                            editPaymentMode,
+                            pickedUpBySelf,
+                            recipientName,
+                            recipientPhone,
+                            deliveryNote
+                        )
+                    }
                 },
                 modifier = Modifier.testTag("confirm_delivery_handover_btn")
             ) {

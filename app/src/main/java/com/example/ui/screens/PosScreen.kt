@@ -69,6 +69,7 @@ fun PosScreen(
     val currency = shopProfile.currencySymbol.ifBlank { "$" }
     val colors = ShopTheme.colors
     val context = LocalContext.current
+    val discountGate = rememberDiscountGate()
     var showCustomDialog by remember { mutableStateOf(false) }
 
     StoreMessageEffect(store)
@@ -308,12 +309,14 @@ fun PosScreen(
                     }
                     Button(
                         onClick = {
-                            store.checkout { total ->
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.pos_sale_done, formatMoney(currency, total)),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                            discountGate.require(parseDecimal(store.cartDiscountText) ?: 0.0, 0.0) {
+                                store.checkout { total ->
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.pos_sale_done, formatMoney(currency, total)),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             }
                         },
                         shape = RoundedCornerShape(12.dp),

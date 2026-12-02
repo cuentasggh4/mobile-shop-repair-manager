@@ -254,10 +254,41 @@ class ShopRepository(
         val updated = existing.copy(
             stage = newStage,
             deliveredAt = deliveredTimestamp,
+            warrantyUntil = if (deliveredTimestamp != null) warrantyEnd(existing, deliveredTimestamp) else 0L,
             statusLogsJson = Converters.serializeStatusLogs(currentLogs),
             updatedAt = System.currentTimeMillis()
         )
         jobCardDao.updateJob(updated)
+        scheduleBackgroundAutoSync()
+    }
+
+    /** Warranty expiry for a job delivered at [deliveredAt]: per-job days, or the shop default. */
+    private suspend fun warrantyEnd(job: JobCardEntity, deliveredAt: Long): Long {
+        val shopDays = shopProfileDao.getShopProfileSync()?.warrantyDays ?: 90
+        val days = if (job.warrantyDays >= 0) job.warrantyDays else shopDays
+        return deliveredAt + days * 24L * 60L * 60L * 1000L
+    }
+
+    suspend fun updateJobTechnician(jobId: Long, technician: String) = withContext(Dispatchers.IO) {
+        val existing = jobCardDao.getJobByIdSync(jobId) ?: return@withContext
+        jobCardDao.updateJob(existing.copy(technician = technician.trim(), updatedAt = System.currentTimeMillis()))
+        scheduleBackgroundAutoSync()
+    }
+
+    /** Sets the warranty length (days) of a job; recalculates the expiry when it is already delivered. */
+    suspend fun updateJobWarranty(jobId: Long, days: Int) = withContext(Dispatchers.IO) {
+        val existing = jobCardDao.getJobByIdSync(jobId) ?: return@withContext
+        val withDays = existing.copy(warrantyDays = days.coerceAtLeast(0))
+        val until = if (existing.stage == RepairStage.DELIVERED) {
+            warrantyEnd(withDays, existing.deliveredAt ?: existing.updatedAt)
+        } else 0L
+        jobCardDao.updateJob(withDays.copy(warrantyUntil = until, updatedAt = System.currentTimeMillis()))
+        scheduleBackgroundAutoSync()
+    }
+
+    suspend fun updateJobPhotos(jobId: Long, files: List<String>) = withContext(Dispatchers.IO) {
+        val existing = jobCardDao.getJobByIdSync(jobId) ?: return@withContext
+        jobCardDao.updateJob(existing.copy(photosCsv = files.joinToString(","), updatedAt = System.currentTimeMillis()))
         scheduleBackgroundAutoSync()
     }
 
@@ -319,6 +350,7 @@ class ShopRepository(
             recipientName = if (pickedUpByOriginalCustomer) "" else recipientName.trim(),
             recipientPhone = if (pickedUpByOriginalCustomer) "" else recipientPhone.trim(),
             deliveredAt = now,
+            warrantyUntil = warrantyEnd(existing, now),
             statusLogsJson = Converters.serializeStatusLogs(currentLogs),
             updatedAt = now
         )
@@ -603,7 +635,25 @@ class ShopRepository(
         }
     }
 
+    /** Uses the shop's own text for this stage when one is saved in Settings, otherwise the built-in message. */
     fun generateWhatsAppTemplate(job: JobCardEntity, profile: ShopProfileEntity): String {
+        val custom = com.example.util.V2Prefs.waTemplate(appContext, job.stage)
+        if (custom.isBlank()) return defaultWhatsAppTemplate(job, profile)
+        val currency = profile.currencySymbol
+        val due = String.format(Locale.US, "%.2f", job.balanceDue)
+        return custom
+            .replace("{cliente}", job.customerName)
+            .replace("{equipo}", "${job.deviceBrand} ${job.deviceModel}".trim())
+            .replace("{orden}", job.jobNumber)
+            .replace("{saldo}", "$currency$due")
+            .replace("{negocio}", profile.shopName)
+            .replace("{telefono}", profile.whatsappNumber.ifBlank { profile.contactPhone })
+            .replace("{direccion}", profile.address)
+            .replace("{garantia}", (if (job.warrantyDays >= 0) job.warrantyDays else profile.warrantyDays).toString())
+            .replace("{fecha_limite}", PickupReminders.formatDeadline(appContext, job))
+    }
+
+    private fun defaultWhatsAppTemplate(job: JobCardEntity, profile: ShopProfileEntity): String {
         val currency = profile.currencySymbol
         val shopName = profile.shopName
         val shopContact = profile.whatsappNumber.ifBlank { profile.contactPhone }

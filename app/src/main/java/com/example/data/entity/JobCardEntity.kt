@@ -37,10 +37,17 @@ data class JobCardEntity(
     val updatedAt: Long = System.currentTimeMillis(),
     val deliveredAt: Long? = null,
     val damageMarks: String = "", // Serialized damage diagram marks (see DamageMarks)
-    val signatureData: String = "" // Customer signature at intake, Base64 PNG
+    val signatureData: String = "", // Customer signature at intake, Base64 PNG
+    val technician: String = "", // Technician in charge (commissions)
+    val warrantyDays: Int = -1, // -1 = use the shop default
+    val warrantyUntil: Long = 0L, // Warranty expiry (0 = not delivered yet)
+    val photosCsv: String = "" // Evidence photo file names, comma separated
 ) {
     val statusLogs: List<com.example.data.model.StatusLogEntry>
         get() = com.example.data.database.Converters.deserializeStatusLogs(statusLogsJson)
+
+    val photoFiles: List<String>
+        get() = photosCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
     val balanceDue: Double
         get() {

@@ -263,6 +263,14 @@ fun SettingsHomeScreen(
                     PickupCard()
                 }
 
+                item {
+                    WhatsAppTemplatesCard()
+                }
+
+                item {
+                    DiscountPinCard()
+                }
+
                 // Appearance / Theme Mode Card (System / Light / Dark)
                 item {
                     AppCard(testTag = "card_settings_theme") {

@@ -148,6 +148,17 @@ fun buildPeriodSummary(
     )
 }
 
+/** A part recovered from a donor device (or a broken screen bought for glass replacement). */
+data class DonorLine(
+    val name: String,
+    val category: String,
+    val quantity: Int,
+    val salePrice: Double
+)
+
+/** Result of a CSV inventory import. */
+data class CsvImportResult(val created: Int, val updated: Int, val skipped: Int)
+
 class StoreRepository(private val db: AppDatabase) {
 
     private val store = db.storeDao()
@@ -186,6 +197,125 @@ class StoreRepository(private val db: AppDatabase) {
 
     suspend fun deletePart(part: InventoryPartEntity) = withContext(Dispatchers.IO) {
         inventory.deletePart(part)
+    }
+
+    /**
+     * Buy-back / teardown: spreads the price paid for a donor device over the parts recovered from it
+     * (in proportion to their selling price) and adds them to stock. Parts that already exist are restocked.
+     */
+    suspend fun registerDonor(
+        deviceName: String,
+        purchasePrice: Double,
+        lines: List<DonorLine>
+    ) = withContext(Dispatchers.IO) {
+        val valid = lines.filter { it.name.isNotBlank() && it.quantity > 0 }
+        require(valid.isNotEmpty()) { "No parts" }
+        val weights = valid.map { it.salePrice.coerceAtLeast(0.0) * it.quantity }
+        val totalWeight = weights.sum()
+        val totalUnits = valid.sumOf { it.quantity }
+        db.withTransaction {
+            val now = System.currentTimeMillis()
+            valid.forEachIndexed { i, line ->
+                val lineCost = if (totalWeight > 0.0) {
+                    purchasePrice * weights[i] / totalWeight
+                } else {
+                    purchasePrice * line.quantity / totalUnits
+                }
+                val unitCost = lineCost / line.quantity
+                val existing = inventory.findByName(line.name.trim())
+                val partId = if (existing != null) {
+                    store.addStock(existing.id, line.quantity, now)
+                    store.setPurchaseInfo(existing.id, unitCost, existing.supplierId, now)
+                    existing.id
+                } else {
+                    inventory.insertPart(
+                        InventoryPartEntity(
+                            partName = line.name.trim(),
+                            category = line.category.ifBlank { "Other" },
+                            compatibleModels = deviceName.trim(),
+                            quantityInStock = line.quantity,
+                            minStockThreshold = 1,
+                            purchaseCost = unitCost,
+                            sellingPrice = line.salePrice,
+                            locationRack = "",
+                            updatedAt = now
+                        )
+                    )
+                }
+                store.insertPurchase(
+                    PurchaseEntity(
+                        supplierId = 0L,
+                        supplierName = "♻ ${deviceName.trim()}",
+                        partId = partId,
+                        partName = line.name.trim(),
+                        quantity = line.quantity,
+                        unitCost = unitCost,
+                        createdAt = now
+                    )
+                )
+            }
+        }
+    }
+
+    /**
+     * Imports inventory rows. Each row: name, category, compatible models, stock, min stock, cost, price, barcode.
+     * Existing parts (same barcode, otherwise same name) are updated; new ones are created.
+     */
+    suspend fun importInventoryRows(rows: List<List<String>>): CsvImportResult = withContext(Dispatchers.IO) {
+        var created = 0
+        var updated = 0
+        var skipped = 0
+        fun num(v: String?): Double? = v?.trim()?.replace(',', '.')?.toDoubleOrNull()
+        db.withTransaction {
+            val now = System.currentTimeMillis()
+            rows.forEach { r ->
+                val name = r.getOrNull(0)?.trim().orEmpty()
+                if (name.isEmpty()) {
+                    skipped++
+                    return@forEach
+                }
+                val category = r.getOrNull(1)?.trim().orEmpty().ifBlank { "Other" }
+                val models = r.getOrNull(2)?.trim().orEmpty()
+                val stock = num(r.getOrNull(3))?.toInt()?.coerceAtLeast(0) ?: 0
+                val minStock = num(r.getOrNull(4))?.toInt()?.coerceAtLeast(0) ?: 3
+                val cost = num(r.getOrNull(5)) ?: 0.0
+                val price = num(r.getOrNull(6)) ?: 0.0
+                val barcode = r.getOrNull(7)?.trim().orEmpty()
+                val existing = (if (barcode.isNotEmpty()) inventory.findByBarcode(barcode) else null)
+                    ?: inventory.findByName(name)
+                if (existing != null) {
+                    inventory.updatePart(
+                        existing.copy(
+                            category = category,
+                            compatibleModels = models.ifBlank { existing.compatibleModels },
+                            quantityInStock = stock,
+                            minStockThreshold = minStock,
+                            purchaseCost = cost,
+                            sellingPrice = price,
+                            barcode = barcode.ifBlank { existing.barcode },
+                            updatedAt = now
+                        )
+                    )
+                    updated++
+                } else {
+                    inventory.insertPart(
+                        InventoryPartEntity(
+                            partName = name,
+                            category = category,
+                            compatibleModels = models,
+                            quantityInStock = stock,
+                            minStockThreshold = minStock,
+                            purchaseCost = cost,
+                            sellingPrice = price,
+                            barcode = barcode,
+                            updatedAt = now
+                        )
+                    )
+                    created++
+                }
+            }
+        }
+        CsvImportResult(created, updated, skipped)
     }
 
     // --- Suppliers ---

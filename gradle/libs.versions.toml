@@ -44,9 +44,11 @@ playServicesAuth = "21.3.0"
 workRuntimeKtx = "2.12.0"
 pdfboxAndroid = "2.0.27.0"
 playServicesCodeScanner = "16.1.0"
+zxing = "3.5.3"
 
 
 [libraries]
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "playServicesCodeScanner" }
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfboxAndroid" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

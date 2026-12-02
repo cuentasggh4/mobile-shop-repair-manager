@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
@@ -87,10 +88,38 @@ fun InventoryScreen(
 
     StoreMessageEffect(store)
 
+    val csvContext = androidx.compose.ui.platform.LocalContext.current
+    val csvPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                csvContext.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull()
+            if (text.isNullOrBlank()) {
+                android.widget.Toast.makeText(csvContext, csvContext.getString(R.string.v2_csv_unreadable), android.widget.Toast.LENGTH_SHORT).show()
+            } else {
+                store.importInventoryCsv(text)
+            }
+        }
+    }
+
     StoreScaffold(
         title = stringResource(R.string.store_inventory),
         subtitle = stringResource(R.string.store_inventory_desc),
         onBack = { viewModel.navigateBack() },
+        actions = {
+            androidx.compose.material3.IconButton(onClick = {
+                android.widget.Toast.makeText(csvContext, csvContext.getString(R.string.v2_csv_format_hint), android.widget.Toast.LENGTH_LONG).show()
+                csvPicker.launch(arrayOf("text/*", "application/vnd.ms-excel", "application/csv", "*/*"))
+            }) {
+                Icon(
+                    imageVector = Icons.Default.UploadFile,
+                    contentDescription = stringResource(R.string.v2_csv_import),
+                    tint = com.example.ui.theme.ShopTheme.colors.topBarContent
+                )
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
