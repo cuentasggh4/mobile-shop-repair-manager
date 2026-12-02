@@ -62,6 +62,13 @@ class QuoterViewModel(application: Application) : AndroidViewModel(application) 
     private val repository = StoreRepository(AppDatabase.getInstance(application))
     private val prefs = application.getSharedPreferences("quoter_prefs", Context.MODE_PRIVATE)
 
+    /** Bumped whenever the screen tabulator changes so prices on screen are recalculated. */
+    val tariffVersion = MutableStateFlow(0)
+
+    init {
+        ScreenTariff.load(prefs.getString("screen_tariff", null))
+    }
+
     val allItems: StateFlow<List<PriceItemEntity>> = repository.priceItems
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -161,6 +168,41 @@ class QuoterViewModel(application: Application) : AndroidViewModel(application) 
             } catch (e: Exception) {
                 importState.value = ImportState.Failed(e.message ?: LanguageManager.getString(app, R.string.msg_generic_error))
             }
+        }
+    }
+
+    fun saveTariff(tiers: List<com.example.util.TariffTier>, surcharges: List<Double>) {
+        ScreenTariff.update(tiers, surcharges)
+        prefs.edit().putString("screen_tariff", ScreenTariff.encode()).apply()
+        tariffVersion.value = tariffVersion.value + 1
+    }
+
+    fun resetTariff() {
+        ScreenTariff.reset()
+        prefs.edit().remove("screen_tariff").apply()
+        tariffVersion.value = tariffVersion.value + 1
+    }
+
+    /** Edits name, category and supplier cost of a catalog item (also refreshes it inside the open quote). */
+    fun updateItem(item: PriceItemEntity) {
+        viewModelScope.launch {
+            repository.updatePriceItem(item)
+            lines.value = lines.value.map {
+                if (it.itemId == item.id) it.copy(name = item.name, cost = item.cost, category = item.category) else it
+            }
+        }
+    }
+
+    fun addManualItem(name: String, category: String, cost: Double) {
+        viewModelScope.launch {
+            repository.addPriceItem(
+                PriceItemEntity(
+                    name = name.trim(),
+                    category = category.trim(),
+                    cost = cost,
+                    source = "Manual"
+                )
+            )
         }
     }
 

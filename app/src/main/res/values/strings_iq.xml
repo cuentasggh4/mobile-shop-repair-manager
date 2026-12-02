@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="iq_title">iPhone quoter</string>
+    <string name="iq_subtitle">Screen prices by model and quality</string>
+    <string name="iq_hub_desc">Incell, OLED and original screen prices for every iPhone model, editable</string>
+    <string name="iq_quote_title">iPhone quote</string>
+    <string name="iq_discount_title">Discount</string>
+    <string name="iq_discount_note">Applies to Incell and OLED of models marked with discount. Original has no discount.</string>
+    <string name="iq_quote_empty">Tap + on a quality to add it to the quote.</string>
+    <string name="iq_search_hint">Search model (e.g. 13 pro)</string>
+    <string name="iq_incell">Incell</string>
+    <string name="iq_oled">OLED</string>
+    <string name="iq_original">Original</string>
+    <string name="iq_not_available">Not available</string>
+    <string name="iq_no_discount_model">This model has no discount.</string>
+    <string name="iq_edit_prices">Edit prices</string>
+    <string name="iq_add_model">Add model</string>
+    <string name="iq_model">Model</string>
+    <string name="iq_blank_hint">Leave a price empty if that quality is not offered.</string>
+    <string name="iq_discountable">Allow discount</string>
+    <string name="iq_restore">Restore original table</string>
+    <string name="iq_restore_confirm">All your price changes and added models will be replaced by the original table.</string>
+    <string name="iq_restore_yes">Restore</string>
+    <string name="qe_add_item">Add item</string>
+    <string name="qe_edit_item">Edit item</string>
+    <string name="qe_name">Name</string>
+    <string name="qe_category">Category</string>
+    <string name="qe_cost">Supplier cost</string>
+    <string name="qe_category_hint">Use the category Pantalla (or Display) to apply the screen tabulator.</string>
+    <string name="qe_edit_tariff">Edit screen tabulator</string>
+    <string name="qe_tariff_hint">Public prices by supplier cost range. Each row applies up to that cost.</string>
+    <string name="qe_up_to_cost">Up to cost</string>
+    <string name="qe_base_price">Base price</string>
+    <string name="qe_surcharges">Surcharge above the last range</string>
+    <string name="qe_surcharge_a">Up to 1499</string>
+    <string name="qe_surcharge_b">Up to 1999</string>
+    <string name="qe_surcharge_c">2000 and up</string>
+    <string name="qe_restore_tariff">Restore original tabulator</string>
+    <string name="iq_csv_import">Import table (CSV)</string>
+    <string name="iq_csv_hint">CSV from Excel, columns: model, incell, oled, original, discount (YES or NO). It replaces the table.</string>
+    <string name="iq_csv_done">%1$d models imported</string>
+</resources>

@@ -3,10 +3,12 @@ package com.example.data.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.example.data.entity.CashMovementEntity
 import com.example.data.entity.InventoryPartEntity
+import com.example.data.entity.IphonePriceEntity
 import com.example.data.entity.PriceItemEntity
 import com.example.data.entity.PurchaseEntity
 import com.example.data.entity.SaleEntity
@@ -71,6 +73,34 @@ interface StoreDao {
 
     @Query("SELECT * FROM price_items ORDER BY name")
     fun getPriceItems(): Flow<List<PriceItemEntity>>
+
+    @Update
+    suspend fun updatePriceItem(item: PriceItemEntity)
+
+    @Insert
+    suspend fun insertPriceItem(item: PriceItemEntity): Long
+
+    // --- iPhone price table ---
+    @Query("SELECT * FROM iphone_prices ORDER BY sortOrder, id")
+    fun getIphonePrices(): Flow<List<IphonePriceEntity>>
+
+    @Query("SELECT COUNT(*) FROM iphone_prices")
+    suspend fun countIphonePrices(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertIphonePrice(row: IphonePriceEntity): Long
+
+    @Insert
+    suspend fun insertIphonePrices(rows: List<IphonePriceEntity>)
+
+    @Query("DELETE FROM iphone_prices WHERE id = :id")
+    suspend fun deleteIphonePrice(id: Long)
+
+    @Query("DELETE FROM iphone_prices")
+    suspend fun clearIphonePrices()
+
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) FROM iphone_prices")
+    suspend fun maxIphoneOrder(): Int
 
     // --- Cash movements ---
     @Insert

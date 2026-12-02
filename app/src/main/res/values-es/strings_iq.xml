@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="iq_title">Cotizador de iPhone</string>
+    <string name="iq_subtitle">Precios de pantalla por modelo y calidad</string>
+    <string name="iq_hub_desc">Precios de pantalla Incell, OLED y original por modelo de iPhone, editables</string>
+    <string name="iq_quote_title">Cotización iPhone</string>
+    <string name="iq_discount_title">Descuento</string>
+    <string name="iq_discount_note">Aplica a Incell y OLED de los modelos con descuento. La calidad original no tiene descuento.</string>
+    <string name="iq_quote_empty">Toca + en una calidad para agregarla a la cotización.</string>
+    <string name="iq_search_hint">Buscar modelo (ej. 13 pro)</string>
+    <string name="iq_incell">Incell</string>
+    <string name="iq_oled">OLED</string>
+    <string name="iq_original">Original</string>
+    <string name="iq_not_available">No disponible</string>
+    <string name="iq_no_discount_model">Este modelo no lleva descuento.</string>
+    <string name="iq_edit_prices">Editar precios</string>
+    <string name="iq_add_model">Agregar modelo</string>
+    <string name="iq_model">Modelo</string>
+    <string name="iq_blank_hint">Deja un precio vacío si esa calidad no se ofrece.</string>
+    <string name="iq_discountable">Permite descuento</string>
+    <string name="iq_restore">Restaurar tabla original</string>
+    <string name="iq_restore_confirm">Se reemplazarán todos tus cambios de precios y modelos agregados por la tabla original.</string>
+    <string name="iq_restore_yes">Restaurar</string>
+    <string name="qe_add_item">Agregar artículo</string>
+    <string name="qe_edit_item">Editar artículo</string>
+    <string name="qe_name">Nombre</string>
+    <string name="qe_category">Categoría</string>
+    <string name="qe_cost">Costo del proveedor</string>
+    <string name="qe_category_hint">Usa la categoría Pantalla (o Display) para aplicar el tabulador de pantallas.</string>
+    <string name="qe_edit_tariff">Editar tabulador de pantallas</string>
+    <string name="qe_tariff_hint">Precios al público por rango de costo del proveedor. Cada fila aplica hasta ese costo.</string>
+    <string name="qe_up_to_cost">Hasta costo</string>
+    <string name="qe_base_price">Precio base</string>
+    <string name="qe_surcharges">Recargo arriba del último rango</string>
+    <string name="qe_surcharge_a">Hasta 1499</string>
+    <string name="qe_surcharge_b">Hasta 1999</string>
+    <string name="qe_surcharge_c">2000 en adelante</string>
+    <string name="qe_restore_tariff">Restaurar tabulador original</string>
+    <string name="iq_csv_import">Importar tabla (CSV)</string>
+    <string name="iq_csv_hint">CSV desde Excel, columnas: modelo, incell, oled, original, descuento (SI o NO). Reemplaza la tabla.</string>
+    <string name="iq_csv_done">%1$d modelos importados</string>
+</resources>

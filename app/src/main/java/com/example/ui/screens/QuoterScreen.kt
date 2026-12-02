@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,10 +26,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,10 +42,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,11 +60,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.data.entity.PriceItemEntity
 import com.example.ui.ImportState
 import com.example.ui.QuoterViewModel
 import com.example.ui.ShopViewModel
 import com.example.ui.priceOf
 import com.example.util.ScreenTariff
+import com.example.util.TariffTier
 import com.example.ui.theme.ShopTheme
 
 @Composable
@@ -97,9 +105,18 @@ fun QuoterScreen(
         }
     }
 
+    val tariffVersion by quoter.tariffVersion.collectAsStateWithLifecycle()
+    var editingItem by remember { mutableStateOf<PriceItemEntity?>(null) }
+    var showAddItem by remember { mutableStateOf(false) }
+    var showTariffEditor by remember { mutableStateOf(false) }
+
     val margin = quoter.marginPercent()
+    // Re-created when the margin, discount or the edited tabulator change, so every price below refreshes.
+    val price: (String, Double) -> Double = remember(margin, discount, marketplace, tariffVersion) {
+        { category: String, cost: Double -> priceOf(category, cost, margin, discount, marketplace) }
+    }
     val labor = parseDecimal(laborText) ?: 0.0
-    val partsTotal = lines.sumOf { priceOf(it.category, it.cost, margin, discount, marketplace) * it.qty }
+    val partsTotal = lines.sumOf { price(it.category, it.cost) * it.qty }
     val total = partsTotal + labor
 
     StoreScaffold(
@@ -107,6 +124,13 @@ fun QuoterScreen(
         subtitle = stringResource(R.string.q_subtitle),
         onBack = { viewModel.navigateBack() },
         actions = {
+            IconButton(onClick = { showAddItem = true }) {
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.qe_add_item),
+                    tint = ShopTheme.colors.topBarContent
+                )
+            }
             IconButton(onClick = { picker.launch(arrayOf("application/pdf")) }) {
                 Icon(
                     Icons.Default.UploadFile,
@@ -277,6 +301,9 @@ fun QuoterScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        TextButton(onClick = { showTariffEditor = true }) {
+                            Text(stringResource(R.string.qe_edit_tariff))
+                        }
                         Spacer(Modifier.height(8.dp))
                         if (lines.isEmpty()) {
                             Text(
@@ -286,7 +313,7 @@ fun QuoterScreen(
                             )
                         } else {
                             lines.forEach { line ->
-                                val unit = priceOf(line.category, line.cost, margin, discount, marketplace)
+                                val unit = price(line.category, line.cost)
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -321,7 +348,7 @@ fun QuoterScreen(
                                             shop = shopProfile.shopName,
                                             customer = customerName,
                                             currency = currency,
-                                            lines = lines.map { Triple(it.name, priceOf(it.category, it.cost, margin, discount, marketplace), it.qty) },
+                                            lines = lines.map { Triple(it.name, price(it.category, it.cost), it.qty) },
                                             labor = labor,
                                             total = total
                                         )
@@ -403,10 +430,17 @@ fun QuoterScreen(
                                     text = stringResource(
                                         R.string.q_cost_price,
                                         formatMoney(currency, item.cost),
-                                        formatMoney(currency, priceOf(item.category, item.cost, margin, discount, marketplace))
+                                        formatMoney(currency, price(item.category, item.cost))
                                     ),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            IconButton(onClick = { editingItem = item }) {
+                                Icon(
+                                    Icons.Default.Edit,
+                                    contentDescription = stringResource(R.string.qe_edit_item),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             IconButton(onClick = { quoter.addToInventory(item) }) {
@@ -428,6 +462,41 @@ fun QuoterScreen(
                 }
             }
         }
+    }
+
+    val editing = editingItem
+    if (editing != null) {
+        ItemEditDialog(
+            initial = editing,
+            onDismiss = { editingItem = null },
+            onSave = { name, category, cost ->
+                quoter.updateItem(editing.copy(name = name, category = category, cost = cost))
+                editingItem = null
+            }
+        )
+    }
+    if (showAddItem) {
+        ItemEditDialog(
+            initial = null,
+            onDismiss = { showAddItem = false },
+            onSave = { name, category, cost ->
+                quoter.addManualItem(name, category, cost)
+                showAddItem = false
+            }
+        )
+    }
+    if (showTariffEditor) {
+        TariffEditorDialog(
+            onDismiss = { showTariffEditor = false },
+            onSave = { tiers, surcharges ->
+                quoter.saveTariff(tiers, surcharges)
+                showTariffEditor = false
+            },
+            onReset = {
+                quoter.resetTariff()
+                showTariffEditor = false
+            }
+        )
     }
 }
 
@@ -461,4 +530,141 @@ private fun buildQuoteText(
     }
     sb.append("\n*").append(context.getString(R.string.q_total)).append(": ").append(formatMoney(currency, total)).append("*")
     return sb.toString()
+}
+
+@Composable
+private fun ItemEditDialog(
+    initial: PriceItemEntity?,
+    onDismiss: () -> Unit,
+    onSave: (name: String, category: String, cost: Double) -> Unit
+) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var category by remember { mutableStateOf(initial?.category ?: "") }
+    var cost by remember { mutableStateOf(initial?.cost?.let { trimNumber(it) } ?: "") }
+    val parsedCost = parseDecimal(cost)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (initial == null) R.string.qe_add_item else R.string.qe_edit_item)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                StoreField(value = name, onValueChange = { name = it }, label = stringResource(R.string.qe_name), singleLine = false)
+                StoreField(value = category, onValueChange = { category = it }, label = stringResource(R.string.qe_category))
+                StoreField(
+                    value = cost,
+                    onValueChange = { cost = sanitizeDecimal(it) },
+                    label = stringResource(R.string.qe_cost),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+                Text(
+                    text = stringResource(R.string.qe_category_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank() && parsedCost != null,
+                onClick = { onSave(name.trim(), category.trim(), parsedCost ?: 0.0) }
+            ) { Text(stringResource(R.string.v2_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.v2_cancel)) } }
+    )
+}
+
+private class TierFields(t: TariffTier) {
+    var max by mutableStateOf(t.maxCost.toString())
+    var base by mutableStateOf(trimNumber(t.base))
+    var d10 by mutableStateOf(trimNumber(t.d10))
+    var d15 by mutableStateOf(trimNumber(t.d15))
+    var d20 by mutableStateOf(trimNumber(t.d20))
+    var d25 by mutableStateOf(trimNumber(t.d25))
+
+    fun toTier(): TariffTier? {
+        val m = max.toIntOrNull() ?: return null
+        return TariffTier(
+            m,
+            parseDecimal(base) ?: return null,
+            parseDecimal(d10) ?: return null,
+            parseDecimal(d15) ?: return null,
+            parseDecimal(d20) ?: return null,
+            parseDecimal(d25) ?: return null
+        )
+    }
+}
+
+@Composable
+private fun TariffEditorDialog(
+    onDismiss: () -> Unit,
+    onSave: (List<TariffTier>, List<Double>) -> Unit,
+    onReset: () -> Unit
+) {
+    val rows = remember { ScreenTariff.tiers.map { TierFields(it) } }
+    val surcharges = remember { ScreenTariff.surcharges.map { trimNumber(it) }.toMutableStateList() }
+    val numeric = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.qe_edit_tariff)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.qe_tariff_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                rows.forEach { r ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            StoreField(
+                                value = r.max,
+                                onValueChange = { r.max = it.filter { c -> c.isDigit() }.take(5) },
+                                label = stringResource(R.string.qe_up_to_cost),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                modifier = Modifier.weight(1f)
+                            )
+                            StoreField(
+                                value = r.base,
+                                onValueChange = { r.base = sanitizeDecimal(it) },
+                                label = stringResource(R.string.qe_base_price),
+                                keyboardOptions = numeric,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            StoreField(r.d10, { r.d10 = sanitizeDecimal(it) }, "10%", Modifier.weight(1f), numeric)
+                            StoreField(r.d15, { r.d15 = sanitizeDecimal(it) }, "15%", Modifier.weight(1f), numeric)
+                            StoreField(r.d20, { r.d20 = sanitizeDecimal(it) }, "20%", Modifier.weight(1f), numeric)
+                            StoreField(r.d25, { r.d25 = sanitizeDecimal(it) }, "25%", Modifier.weight(1f), numeric)
+                        }
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.qe_surcharges),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StoreField(surcharges[0], { surcharges[0] = sanitizeDecimal(it) }, stringResource(R.string.qe_surcharge_a), Modifier.weight(1f), numeric)
+                    StoreField(surcharges[1], { surcharges[1] = sanitizeDecimal(it) }, stringResource(R.string.qe_surcharge_b), Modifier.weight(1f), numeric)
+                    StoreField(surcharges[2], { surcharges[2] = sanitizeDecimal(it) }, stringResource(R.string.qe_surcharge_c), Modifier.weight(1f), numeric)
+                }
+                TextButton(onClick = onReset) { Text(stringResource(R.string.qe_restore_tariff)) }
+            }
+        },
+        confirmButton = {
+            val tiers = rows.map { it.toTier() }
+            val sur = surcharges.map { parseDecimal(it) }
+            val valid = tiers.none { it == null } && sur.none { it == null } &&
+                tiers.filterNotNull().zipWithNext().all { (a, b) -> a.maxCost < b.maxCost }
+            TextButton(
+                enabled = valid,
+                onClick = { onSave(tiers.filterNotNull(), sur.filterNotNull()) }
+            ) { Text(stringResource(R.string.v2_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.v2_cancel)) } }
+    )
 }

@@ -80,3 +80,16 @@ data class PriceItemEntity(
     val source: String = "",
     val importedAt: Long = System.currentTimeMillis()
 )
+
+/** One row of the iPhone screen price table. A null price means that quality is not offered for the model. */
+@Entity(tableName = "iphone_prices")
+data class IphonePriceEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val model: String,
+    val incell: Double? = null,
+    val oled: Double? = null,
+    val original: Double? = null,
+    val discountable: Boolean = true,
+    val sortOrder: Int = 0
+)
