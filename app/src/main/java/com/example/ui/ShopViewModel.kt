@@ -62,7 +62,8 @@ enum class AppScreen {
     REPORTS,
     QUOTER,
     INSIGHTS,
-    DONORS
+    DONORS,
+    IPHONE_QUOTER
 }
 
 data class DashboardKpis(
@@ -491,6 +492,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
             AppScreen.POS,
             AppScreen.CASH_REGISTER,
             AppScreen.QUOTER,
+            AppScreen.IPHONE_QUOTER,
             AppScreen.INSIGHTS,
             AppScreen.DONORS,
             AppScreen.REPORTS -> {

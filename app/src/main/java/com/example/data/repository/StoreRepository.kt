@@ -5,6 +5,7 @@ import com.example.data.database.AppDatabase
 import com.example.data.entity.CashMovementEntity
 import com.example.data.entity.InventoryPartEntity
 import com.example.data.entity.JobCardEntity
+import com.example.data.entity.IphonePriceEntity
 import com.example.data.entity.PriceItemEntity
 import com.example.data.entity.PurchaseEntity
 import com.example.data.entity.SaleEntity
@@ -177,6 +178,39 @@ class StoreRepository(private val db: AppDatabase) {
     }
 
     suspend fun clearPriceList() = withContext(Dispatchers.IO) { store.clearPriceItems() }
+
+    suspend fun updatePriceItem(item: PriceItemEntity) = withContext(Dispatchers.IO) { store.updatePriceItem(item) }
+
+    suspend fun addPriceItem(item: PriceItemEntity) = withContext(Dispatchers.IO) { store.insertPriceItem(item) }
+
+    // --- iPhone price table ---
+    val iphonePrices: Flow<List<IphonePriceEntity>> = store.getIphonePrices()
+
+    suspend fun seedIphonePricesIfEmpty() = withContext(Dispatchers.IO) {
+        if (store.countIphonePrices() == 0) store.insertIphonePrices(com.example.util.IphoneDefaults.rows)
+    }
+
+    /** Inserts a new row (id 0) at the end of the table, or updates an existing one. */
+    suspend fun saveIphonePrice(row: IphonePriceEntity) = withContext(Dispatchers.IO) {
+        val toSave = if (row.id == 0L) row.copy(sortOrder = store.maxIphoneOrder() + 1) else row
+        store.upsertIphonePrice(toSave)
+    }
+
+    suspend fun deleteIphonePrice(id: Long) = withContext(Dispatchers.IO) { store.deleteIphonePrice(id) }
+
+    suspend fun replaceIphonePrices(rows: List<IphonePriceEntity>) = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            store.clearIphonePrices()
+            store.insertIphonePrices(rows)
+        }
+    }
+
+    suspend fun resetIphonePrices() = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            store.clearIphonePrices()
+            store.insertIphonePrices(com.example.util.IphoneDefaults.rows)
+        }
+    }
     val suppliers: Flow<List<SupplierEntity>> = store.getAllSuppliers()
     val allJobs: Flow<List<JobCardEntity>> = jobs.getAllJobs()
 

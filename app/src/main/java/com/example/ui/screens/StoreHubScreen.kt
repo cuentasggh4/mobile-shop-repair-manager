@@ -103,6 +103,14 @@ fun StoreHubScreen(
                 }
                 item {
                     HubEntry(
+                        icon = Icons.Default.RequestQuote,
+                        title = stringResource(R.string.iq_title),
+                        description = stringResource(R.string.iq_hub_desc),
+                        onClick = { viewModel.navigateTo(AppScreen.IPHONE_QUOTER) }
+                    )
+                }
+                item {
+                    HubEntry(
                         icon = Icons.Default.Insights,
                         title = stringResource(R.string.v2_insights_title),
                         description = stringResource(R.string.v2_insights_desc),
