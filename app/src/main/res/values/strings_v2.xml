@@ -105,4 +105,7 @@
     <string name="v2_pin_label">PIN</string>
     <string name="v2_pin_wrong">Wrong PIN</string>
     <string name="v2_pin_ok">Authorize</string>
+    <string name="v2_upd_downloading">Downloading update...</string>
+    <string name="v2_upd_allow">Allow this app to install updates, then go back and tap Download again.</string>
+    <string name="v2_upd_failed">The update could not be downloaded. Try again.</string>
 </resources>

@@ -282,6 +282,11 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
             Toast.makeText(context, "Blocked untrusted update link", Toast.LENGTH_SHORT).show()
             return
         }
+        // Direct APK links are downloaded and installed in-app; release pages open in the browser.
+        if (url.trim().substringBefore('?').endsWith(".apk", ignoreCase = true)) {
+            com.example.util.ApkUpdater.downloadAndInstall(context, url)
+            return
+        }
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK

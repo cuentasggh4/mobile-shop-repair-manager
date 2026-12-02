@@ -105,4 +105,7 @@
     <string name="v2_pin_label">PIN</string>
     <string name="v2_pin_wrong">PIN incorrecto</string>
     <string name="v2_pin_ok">Autorizar</string>
+    <string name="v2_upd_downloading">Descargando actualización...</string>
+    <string name="v2_upd_allow">Permite que esta app instale actualizaciones, regresa y toca Descargar de nuevo.</string>
+    <string name="v2_upd_failed">No se pudo descargar la actualización. Intenta de nuevo.</string>
 </resources>
