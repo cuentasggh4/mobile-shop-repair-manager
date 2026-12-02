@@ -49,17 +49,24 @@ object JobPhotos {
     }
 
     /** Copies a picked gallery image into app storage. Returns the stored file name or null. */
-    fun importFromUri(context: Context, uri: Uri): String? = try {
-        val target = newPhotoFile(context)
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            FileOutputStream(target).use { out -> input.copyTo(out) }
-        } ?: return null
-        if (compressInPlace(target)) target.name else {
-            target.delete()
+    fun importFromUri(context: Context, uri: Uri): String? {
+        return try {
+            val target = newPhotoFile(context)
+            val input = context.contentResolver.openInputStream(uri)
+            if (input == null) {
+                null
+            } else {
+                input.use { stream -> FileOutputStream(target).use { out -> stream.copyTo(out) } }
+                if (compressInPlace(target)) {
+                    target.name
+                } else {
+                    target.delete()
+                    null
+                }
+            }
+        } catch (_: Exception) {
             null
         }
-    } catch (_: Exception) {
-        null
     }
 
     fun loadBitmap(context: Context, name: String, maxSide: Int = 480): Bitmap? = try {
