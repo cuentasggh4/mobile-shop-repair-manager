@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Mobile Repair Shop</string>
+    <string name="app_name">Reparación de Celulares</string>
     <string name="nav_dashboard">Dashboard</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_new_job">New Job Card</string>
 
     <!-- Dashboard & KPIs -->
-    <string name="dashboard_title">Mobile Repair Shop</string>
+    <string name="dashboard_title">Reparación de Celulares</string>
     <string name="dashboard_subtitle">Walk-in Repair Center</string>
     <string name="kpi_active_repairs">Active Repairs</string>
     <string name="kpi_ready_deliver">Ready to Deliver</string>

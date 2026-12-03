@@ -23,6 +23,7 @@ import com.example.data.model.IntakeChecklist
 import com.example.data.model.RepairStage
 import com.example.data.model.buildCustomerKhataList
 import com.example.data.preferences.AppPreferences
+import com.example.data.preferences.AppPalette
 import com.example.data.preferences.AppThemeMode
 import com.example.data.remote.AppUpdateChecker
 import com.example.data.remote.AppUpdateResult
@@ -166,6 +167,14 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 _errorMessage.value = "Initialization notice: ${e.message}"
             }
         }
+    }
+
+    val palette: StateFlow<AppPalette> = appPreferences.palette
+        .catch { emit(AppPalette.DEFAULT) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPalette.DEFAULT)
+
+    fun setPalette(p: AppPalette) {
+        viewModelScope.launch { runCatching { appPreferences.setPalette(p) } }
     }
 
     fun setThemeMode(mode: AppThemeMode) {
@@ -442,6 +451,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
     // New Job Intake Form State
     var newCustomerName by mutableStateOf("")
     var newCustomerPhone by mutableStateOf("")
+    var newPhonePrefix by mutableStateOf(com.example.util.LanguageManager.getCountryCode(getApplication<Application>()))
     var newDeviceBrand by mutableStateOf("Apple")
     var newDeviceModel by mutableStateOf("")
     var newDeviceColor by mutableStateOf("")
@@ -657,11 +667,17 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         val capturedCustomerName = newCustomerName.trim()
         val capturedDeviceName = "${newDeviceBrand.trim()} ${newDeviceModel.trim()}".trim()
 
+        val prefixDigits = newPhonePrefix.filter { it.isDigit() }
+        com.example.util.LanguageManager.setCountryCode(getApplication<Application>(), prefixDigits)
+        val rawPhone = newCustomerPhone.trim()
+        val phoneToSave = if (prefixDigits.isNotEmpty() && !rawPhone.startsWith("+") &&
+            rawPhone.filter { it.isDigit() }.length <= 10
+        ) "+$prefixDigits $rawPhone" else rawPhone
         viewModelScope.launch {
             try {
                 val jobId = repository.createJob(
                     customerName = newCustomerName,
-                    customerPhone = newCustomerPhone,
+                    customerPhone = phoneToSave,
                     deviceBrand = newDeviceBrand,
                     deviceModel = newDeviceModel,
                     deviceColor = newDeviceColor,

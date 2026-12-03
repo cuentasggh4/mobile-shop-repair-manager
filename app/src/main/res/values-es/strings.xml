@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">Taller de Reparación Móvil</string>
+    <string name="app_name">Reparación de Celulares</string>
     <string name="nav_dashboard">Panel</string>
     <string name="nav_settings">Ajustes</string>
     <string name="nav_new_job">Nueva orden</string>
 
     <!-- Dashboard & KPIs -->
-    <string name="dashboard_title">Taller de Reparación Móvil</string>
+    <string name="dashboard_title">Reparación de Celulares</string>
     <string name="dashboard_subtitle">Centro de reparación en mostrador</string>
     <string name="kpi_active_repairs">Reparaciones activas</string>
     <string name="kpi_ready_deliver">Listas para entregar</string>

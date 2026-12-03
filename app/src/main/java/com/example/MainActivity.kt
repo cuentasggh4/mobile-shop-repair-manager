@@ -43,6 +43,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.preferences.AppPalette
 import com.example.data.preferences.AppThemeMode
 import com.example.ui.AppScreen
 import com.example.ui.ShopViewModel
@@ -87,6 +88,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: ShopViewModel = viewModel()
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+            val palette by viewModel.palette.collectAsStateWithLifecycle()
             val showStartupUpdateDialog by viewModel.showStartupUpdateDialog.collectAsStateWithLifecycle()
             val updateCheckState by viewModel.updateCheckState.collectAsStateWithLifecycle()
             val isDarkTheme = when (themeMode) {
@@ -118,7 +120,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            MyApplicationTheme(darkTheme = isDarkTheme) {
+            MyApplicationTheme(darkTheme = isDarkTheme, palette = palette) {
                 val lifecycleOwner = LocalLifecycleOwner.current
                 DisposableEffect(lifecycleOwner, viewModel) {
                     val observer = LifecycleEventObserver { _, event ->

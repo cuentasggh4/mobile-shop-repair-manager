@@ -48,7 +48,6 @@ private fun Context.findActivity(): Activity? {
 fun LanguageCard() {
     val context = LocalContext.current
     var selected by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
-    var countryCode by remember { mutableStateOf(LanguageManager.getCountryCode(context)) }
 
     StoreCard {
         Row(
@@ -90,22 +89,5 @@ fun LanguageCard() {
                 )
             }
         }
-        Spacer(modifier = Modifier.height(10.dp))
-        StoreField(
-            value = countryCode,
-            onValueChange = { input ->
-                val digits = input.filter { it.isDigit() }.take(4)
-                countryCode = digits
-                LanguageManager.setCountryCode(context, digits)
-            },
-            label = stringResource(R.string.lang_country_code_label),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = stringResource(R.string.lang_country_code_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

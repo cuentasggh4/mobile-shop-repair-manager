@@ -84,6 +84,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.BuildConfig
 import com.example.R
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.example.data.preferences.AppPalette
 import com.example.data.preferences.AppThemeMode
 import com.example.ui.AppScreen
 import com.example.ui.ShopViewModel
@@ -349,6 +352,39 @@ fun SettingsHomeScreen(
                                         .weight(1f)
                                         .defaultMinSize(minHeight = 48.dp)
                                         .testTag("chip_theme_${mode.name.lowercase()}")
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = stringResource(R.string.palette_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = stringResource(R.string.palette_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val currentPalette by viewModel.palette.collectAsStateWithLifecycle()
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                AppPalette.DEFAULT to R.string.palette_default,
+                                AppPalette.OCEAN to R.string.palette_ocean,
+                                AppPalette.FOREST to R.string.palette_forest,
+                                AppPalette.VIOLET to R.string.palette_violet,
+                                AppPalette.SUNSET to R.string.palette_sunset
+                            ).forEach { (p, res) ->
+                                FilterChip(
+                                    selected = currentPalette == p,
+                                    onClick = { viewModel.setPalette(p) },
+                                    label = { Text(stringResource(res), maxLines = 1) },
+                                    modifier = Modifier.testTag("chip_palette_${p.name.lowercase()}")
                                 )
                             }
                         }

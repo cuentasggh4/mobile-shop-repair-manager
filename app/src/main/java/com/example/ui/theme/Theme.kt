@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.example.data.preferences.AppPalette
 
 // Semantic Color Palette (Repair Shop Dark Mode First + Tuned Light Mode)
 val NavyPrimary = Color(0xFF2563EB)         // Royal Tech Blue
@@ -133,10 +134,25 @@ private val LightColorScheme = lightColorScheme(
     onErrorContainer = Color(0xFF991B1B)
 )
 
+/** Tints for a palette: [lp]/[lc] light primary/container, [dp]/[dc] dark primary/container, backgrounds. */
+private class PaletteTint(
+    val lp: Long, val lc: Long, val dp: Long, val dc: Long,
+    val lightBg: Long, val darkBg: Long, val darkSurface: Long, val darkElevated: Long
+)
+
+private fun tintOf(p: AppPalette): PaletteTint? = when (p) {
+    AppPalette.DEFAULT -> null
+    AppPalette.OCEAN -> PaletteTint(0xFF0F766E, 0xFFCCFBF1, 0xFF14B8A6, 0xFF115E59, 0xFFF0FDFA, 0xFF0A1514, 0xFF10201E, 0xFF182E2B)
+    AppPalette.FOREST -> PaletteTint(0xFF166534, 0xFFDCFCE7, 0xFF22C55E, 0xFF14532D, 0xFFF4FBF5, 0xFF0A130C, 0xFF111E14, 0xFF1A2B1E)
+    AppPalette.VIOLET -> PaletteTint(0xFF6D28D9, 0xFFEDE9FE, 0xFF8B5CF6, 0xFF4C1D95, 0xFFF8F5FF, 0xFF100B1A, 0xFF1A1428, 0xFF261D3A)
+    AppPalette.SUNSET -> PaletteTint(0xFFC2410C, 0xFFFFEDD5, 0xFFF97316, 0xFF9A3412, 0xFFFFF8F1, 0xFF170E0A, 0xFF21150F, 0xFF31201A)
+}
+
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    palette: AppPalette = AppPalette.DEFAULT,
     content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
@@ -144,11 +160,27 @@ fun MyApplicationTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        tintOf(palette) == null -> if (darkTheme) DarkColorScheme else LightColorScheme
+        darkTheme -> tintOf(palette)!!.let { x ->
+            DarkColorScheme.copy(
+                primary = Color(x.dp), primaryContainer = Color(x.dc),
+                background = Color(x.darkBg), surface = Color(x.darkSurface),
+                surfaceVariant = Color(x.darkElevated)
+            )
+        }
+        else -> tintOf(palette)!!.let { x ->
+            LightColorScheme.copy(
+                primary = Color(x.lp), primaryContainer = Color(x.lc),
+                onPrimaryContainer = Color(x.lp), background = Color(x.lightBg)
+            )
+        }
     }
 
-    val shopColors = if (darkTheme) DarkShopSemanticColors else LightShopSemanticColors
+    val tint = tintOf(palette)
+    val baseShop = if (darkTheme) DarkShopSemanticColors else LightShopSemanticColors
+    val shopColors = if (tint == null || dynamicColor) baseShop else baseShop.copy(
+        topBarContainer = Color(if (darkTheme) tint.dc else tint.lp)
+    )
 
     val view = LocalView.current
     if (!view.isInEditMode) {

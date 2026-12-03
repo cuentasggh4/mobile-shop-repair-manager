@@ -368,7 +368,7 @@ fun ShopSettingsScreen(
                             val updated = currentProfile.copy(
                                 nextJobNumberSequence = if (continuousFolio) currentProfile.nextJobNumberSequence else chosenNext,
                                 lastJobMonth = if (continuousFolio) currentProfile.lastJobMonth else monthKeyNow,
-                                shopName = shopName.trim().ifBlank { "Mobile Repair Shop" },
+                                shopName = shopName.trim().ifBlank { "Reparación de Celulares" },
                                 tagline = tagline.trim(),
                                 contactPhone = phone.trim(),
                                 whatsappNumber = whatsapp.trim(),

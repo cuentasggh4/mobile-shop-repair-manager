@@ -297,18 +297,35 @@ fun NewJobScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        AppTextField(
-                            value = viewModel.newCustomerPhone,
-                            onValueChange = { viewModel.newCustomerPhone = it },
-                            label = stringResource(R.string.label_customer_phone),
-                            placeholder = "10-digit mobile number",
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Phone,
-                                imeAction = ImeAction.Next
-                            ),
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            testTag = "input_customer_phone"
-                        )
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AppTextField(
+                                value = viewModel.newPhonePrefix,
+                                onValueChange = { viewModel.newPhonePrefix = it.filter { c -> c.isDigit() }.take(4) },
+                                label = stringResource(R.string.label_phone_prefix),
+                                placeholder = "52",
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
+                                    imeAction = ImeAction.Next
+                                ),
+                                modifier = Modifier.width(96.dp),
+                                testTag = "input_phone_prefix"
+                            )
+                            AppTextField(
+                                value = viewModel.newCustomerPhone,
+                                onValueChange = { viewModel.newCustomerPhone = it },
+                                label = stringResource(R.string.label_customer_phone),
+                                placeholder = "10-digit mobile number",
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Phone,
+                                    imeAction = ImeAction.Next
+                                ),
+                                modifier = Modifier.weight(1f),
+                                testTag = "input_customer_phone"
+                            )
+                        }
 
                         if (matchedCustomerKhata != null && matchedCustomerKhata.totalPendingDue > 0.01) {
                             val cur = profile.currencySymbol.ifBlank { "₹" }

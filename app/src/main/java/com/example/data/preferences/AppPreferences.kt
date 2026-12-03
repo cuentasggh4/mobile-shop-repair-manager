@@ -16,6 +16,8 @@ enum class AppThemeMode {
     DARK
 }
 
+enum class AppPalette { DEFAULT, OCEAN, FOREST, VIOLET, SUNSET }
+
 private val Context.appPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(name = "shop_app_preferences")
 
 class AppPreferences(private val context: Context) {
@@ -24,6 +26,7 @@ class AppPreferences(private val context: Context) {
         const val DEFAULT_GITHUB_REPO_SLUG = "cuentasggh4/mobile-shop-repair-manager"
         private const val ORIGINAL_REPO_SLUG = "sdm0023/mobile-shop-repair-manager"
         private val KEY_THEME_MODE = stringPreferencesKey("app_theme_mode")
+        private val KEY_PALETTE = stringPreferencesKey("app_palette")
         private val KEY_NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         private val KEY_GITHUB_REPO_SLUG = stringPreferencesKey("github_repo_slug")
     }
@@ -31,6 +34,14 @@ class AppPreferences(private val context: Context) {
     val themeMode: Flow<AppThemeMode> = context.appPreferencesDataStore.data.map { prefs ->
         val raw = prefs[KEY_THEME_MODE] ?: AppThemeMode.DARK.name
         runCatching { AppThemeMode.valueOf(raw) }.getOrDefault(AppThemeMode.DARK)
+    }
+
+    val palette: Flow<AppPalette> = context.appPreferencesDataStore.data.map { prefs ->
+        runCatching { AppPalette.valueOf(prefs[KEY_PALETTE] ?: AppPalette.DEFAULT.name) }.getOrDefault(AppPalette.DEFAULT)
+    }
+
+    suspend fun setPalette(palette: AppPalette) {
+        context.appPreferencesDataStore.edit { prefs -> prefs[KEY_PALETTE] = palette.name }
     }
 
     val notificationsEnabled: Flow<Boolean> = context.appPreferencesDataStore.data.map { prefs ->

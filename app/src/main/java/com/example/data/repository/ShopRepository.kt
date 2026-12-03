@@ -991,7 +991,7 @@ class ShopRepository(
 
         val defaultProfile = ShopProfileEntity(
             id = 1,
-            shopName = "Mobile Repair Shop",
+            shopName = "Reparación de Celulares",
             tagline = "",
             contactPhone = "",
             whatsappNumber = "",

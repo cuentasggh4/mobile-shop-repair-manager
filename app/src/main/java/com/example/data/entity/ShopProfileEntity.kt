@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 data class ShopProfileEntity(
     @PrimaryKey
     val id: Int = 1,
-    val shopName: String = "Mobile Repair Shop",
+    val shopName: String = "Reparación de Celulares",
     val tagline: String = "",
     val contactPhone: String = "",
     val whatsappNumber: String = "",

@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name">મોબાઇલ રિપેર શોપ</string>
+    <string name="app_name">Reparación de Celulares</string>
     <string name="nav_dashboard">ડેશબોર્ડ</string>
     <string name="nav_settings">સેટિંગ્સ</string>
     <string name="nav_new_job">નવું જોબ કાર્ડ</string>
 
     <!-- Dashboard & KPIs -->
-    <string name="dashboard_title">મોબાઇલ રિપેર શોપ</string>
+    <string name="dashboard_title">Reparación de Celulares</string>
     <string name="dashboard_subtitle">વોક-ઇન રિપેર સેન્ટર</string>
     <string name="kpi_active_repairs">ચાલુ રિપેરિંગ</string>
     <string name="kpi_ready_deliver">ડિલિવરી માટે તૈયાર</string>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="label_phone_prefix">Prefix</string>
+    <string name="palette_title">Color palette</string>
+    <string name="palette_desc">Choose a variation of the light or dark theme.</string>
+    <string name="palette_default">Classic</string>
+    <string name="palette_ocean">Ocean</string>
+    <string name="palette_forest">Forest</string>
+    <string name="palette_violet">Violet</string>
+    <string name="palette_sunset">Sunset</string>
+</resources>
