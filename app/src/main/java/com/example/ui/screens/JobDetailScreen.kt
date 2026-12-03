@@ -589,7 +589,7 @@ fun JobDetailScreen(
                 }
 
                 // Card 8: Parts used from inventory
-                if (job.damageMarks.isNotBlank() || job.signatureData.isNotBlank()) {
+                if (job.damageMarks.isNotBlank() || job.signatureData.isNotBlank() || job.unlockPattern.isNotBlank()) {
                     item {
                         JobIntakeCard(job = job)
                     }

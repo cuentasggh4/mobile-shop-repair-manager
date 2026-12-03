@@ -38,6 +38,7 @@ data class JobCardEntity(
     val deliveredAt: Long? = null,
     val damageMarks: String = "", // Serialized damage diagram marks (see DamageMarks)
     val signatureData: String = "", // Customer signature at intake, Base64 PNG
+    val unlockPattern: String = "", // Unlock pattern dots 1..9, joined by "-"
     val technician: String = "", // Technician in charge (commissions)
     val warrantyDays: Int = -1, // -1 = use the shop default
     val warrantyUntil: Long = 0L, // Warranty expiry (0 = not delivered yet)

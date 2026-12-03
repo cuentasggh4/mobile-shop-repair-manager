@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="pat_title">Patrón de desbloqueo</string>
+    <string name="pat_hint">Si el teléfono se desbloquea con patrón, dibújalo aquí (solo si el cliente lo proporciona).</string>
+    <string name="pat_clear">Borrar patrón</string>
+    <string name="pat_order">Orden: %1$s (punto verde = inicio)</string>
+</resources>

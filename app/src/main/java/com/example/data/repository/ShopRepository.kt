@@ -174,7 +174,8 @@ class ShopRepository(
         advancePaid: Double,
         technicianNotes: String = "",
         damageMarks: String = "",
-        signatureData: String = ""
+        signatureData: String = "",
+        unlockPattern: String = ""
     ): Long = withContext(Dispatchers.IO) {
         var profile = shopProfileDao.getShopProfileSync()
         if (profile == null) {
@@ -222,6 +223,7 @@ class ShopRepository(
             technicianNotes = technicianNotes.trim(),
             damageMarks = damageMarks,
             signatureData = signatureData,
+            unlockPattern = unlockPattern,
             statusLogsJson = Converters.serializeStatusLogs(
                 listOf(
                     com.example.data.model.StatusLogEntry(

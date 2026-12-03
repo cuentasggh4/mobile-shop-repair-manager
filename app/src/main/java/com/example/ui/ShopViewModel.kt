@@ -465,6 +465,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
     var newTechnicianNotes by mutableStateOf("")
     var newDamageMarks by mutableStateOf(listOf<com.example.util.DamageMark>())
     var newSignatureData by mutableStateOf("")
+    var newUnlockPattern by mutableStateOf("")
 
     // Dialog & Action States
     var showPaymentDialog by mutableStateOf(false)
@@ -601,6 +602,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         newTechnicianNotes = ""
         newDamageMarks = emptyList()
         newSignatureData = ""
+        newUnlockPattern = ""
     }
 
     fun toggleIssueTag(tag: String) {
@@ -690,7 +692,8 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                     advancePaid = advPaid,
                     technicianNotes = newTechnicianNotes,
                     damageMarks = com.example.util.DamageMarks.serialize(newDamageMarks),
-                    signatureData = newSignatureData
+                    signatureData = newSignatureData,
+                    unlockPattern = newUnlockPattern
                 )
                 val createdJob = repository.getJobById(jobId).first()
                 if (notificationsEnabled.value) {

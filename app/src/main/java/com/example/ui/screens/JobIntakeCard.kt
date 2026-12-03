@@ -29,7 +29,7 @@ import com.example.util.SignatureCodec
 fun JobIntakeCard(job: JobCardEntity) {
     val marks = remember(job.damageMarks) { DamageMarks.parse(job.damageMarks) }
     val signature = remember(job.signatureData) { SignatureCodec.decode(job.signatureData) }
-    if (marks.isEmpty() && signature == null) return
+    if (marks.isEmpty() && signature == null && job.unlockPattern.isBlank()) return
 
     StoreCard {
         Text(
@@ -40,6 +40,21 @@ fun JobIntakeCard(job: JobCardEntity) {
         if (marks.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             DamageDiagram(marks = marks, height = 200.dp)
+        }
+        if (job.unlockPattern.isNotBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.pat_title),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            com.example.ui.components.PatternView(pattern = job.unlockPattern)
+            Text(
+                text = stringResource(R.string.pat_order, job.unlockPattern),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         if (signature != null) {
             Spacer(Modifier.height(10.dp))

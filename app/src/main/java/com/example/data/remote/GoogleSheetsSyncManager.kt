@@ -746,6 +746,7 @@ class GoogleSheetsSyncManager(
                         recordUuid = uuid,
                         damageMarks = localItem.damageMarks,
                         signatureData = localItem.signatureData,
+                        unlockPattern = localItem.unlockPattern,
                         technician = localItem.technician,
                         warrantyDays = localItem.warrantyDays,
                         warrantyUntil = localItem.warrantyUntil,

@@ -646,6 +646,26 @@ fun NewJobScreen(
                     }
                 }
 
+                // Unlock pattern (when the phone unlocks with one)
+                item {
+                    AppCard(testTag = "card_unlock_pattern") {
+                        Text(
+                            text = stringResource(R.string.pat_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.pat_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        com.example.ui.components.PatternPad(
+                            onChange = { viewModel.newUnlockPattern = it }
+                        )
+                    }
+                }
+
                 // Customer signature
                 item {
                     AppCard(testTag = "card_signature") {

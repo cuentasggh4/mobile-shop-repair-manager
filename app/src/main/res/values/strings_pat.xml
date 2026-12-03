@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="pat_title">Unlock pattern</string>
+    <string name="pat_hint">If the phone unlocks with a pattern, draw it here (only if the customer provides it).</string>
+    <string name="pat_clear">Clear pattern</string>
+    <string name="pat_order">Order: %1$s (green dot = start)</string>
+</resources>
