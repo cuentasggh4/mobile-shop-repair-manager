@@ -80,23 +80,17 @@ jobs:
           fi
           echo "apk_path=${APK_OUT}" >> "$GITHUB_OUTPUT"
 
-      - name: Build legacy-package bridge APK (old package id, for exporting data)
+      - name: Build legacy-package bridge APK (old package id, signed with the original debug key)
         id: legacy
-        env:
-          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
-          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            KEYSTORE_PATH="${{ runner.temp }}/release-keystore.jks" gradle :app:assembleRelease -PlegacyPackage=1 --no-daemon
-            OUT="dist-apk/MobileRepairShop-${TAG}-paquete-anterior.apk"
-            cp app/build/outputs/apk/release/app-release.apk "$OUT"
-          else
-            gradle :app:assembleDebug -PlegacyPackage=1 --no-daemon
-            OUT="dist-apk/MobileRepairShop-${TAG}-paquete-anterior-debug.apk"
-            cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
+          # Must keep the original debug key so it installs over the existing old app.
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 --decode debug.keystore.base64 > debug.keystore
           fi
+          gradle :app:assembleDebug -PlegacyPackage=1 --no-daemon
+          OUT="dist-apk/MobileRepairShop-${TAG}-paquete-anterior-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$OUT"
           echo "legacy_path=${OUT}" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release with APK
