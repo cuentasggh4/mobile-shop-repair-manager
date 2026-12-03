@@ -108,4 +108,7 @@
     <string name="v2_upd_downloading">Descargando actualización...</string>
     <string name="v2_upd_allow">Permite que esta app instale actualizaciones, regresa y toca Descargar de nuevo.</string>
     <string name="v2_upd_failed">No se pudo descargar la actualización. Intenta de nuevo.</string>
+    <string name="v2_folio_continuous">Folio consecutivo (sin fecha, nunca se reinicia)</string>
+    <string name="v2_folio_next">Siguiente número de folio</string>
+    <string name="v2_folio_hint">Escribe el número que tendrá la siguiente orden, por ejemplo para continuar la numeración de tu sistema anterior. Si ese número ya existe, se usa el siguiente libre.</string>
 </resources>

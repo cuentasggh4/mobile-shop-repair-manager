@@ -42,6 +42,24 @@ object V2Prefs {
         prefs(context).edit().putString("wa_tpl_${stage.name}", text).apply()
     }
 
+    // --- Job number (folio) ---
+    /** Consecutive folio: no date and no monthly restart, so a shop can continue its own numbering. */
+    fun continuousFolio(context: Context): Boolean = prefs(context).getBoolean("folio_continuous", false)
+    fun setContinuousFolio(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("folio_continuous", value).apply()
+    }
+
+    fun nextFolio(context: Context): Int = prefs(context).getInt("folio_next", 1).coerceAtLeast(1)
+    fun setNextFolio(context: Context, value: Int) {
+        prefs(context).edit().putInt("folio_next", value.coerceAtLeast(1)).apply()
+    }
+
+    /** "PREFIX-123", or just "123" when the prefix is empty. */
+    fun formatContinuousFolio(prefix: String, seq: Int): String {
+        val clean = prefix.trim().replace(Regex("\\s+"), "-").trim('-')
+        return if (clean.isEmpty()) seq.toString() else "$clean-$seq"
+    }
+
     // --- Discount PIN ---
     fun hasPin(context: Context): Boolean = !prefs(context).getString(KEY_PIN_HASH, "").isNullOrEmpty()
 

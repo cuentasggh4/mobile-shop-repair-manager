@@ -186,15 +186,21 @@ class ShopRepository(
         val currentMonth = SimpleDateFormat("yyMM", Locale.US).format(Date(now))
         val todayYymmdd = SimpleDateFormat("yyMMdd", Locale.US).format(Date(now))
 
-        var seq = if (profile.lastJobMonth == currentMonth && profile.nextJobNumberSequence >= 1) {
-            profile.nextJobNumberSequence
-        } else {
-            1
+        val continuous = com.example.util.V2Prefs.continuousFolio(appContext)
+        var seq = when {
+            continuous -> com.example.util.V2Prefs.nextFolio(appContext)
+            profile.lastJobMonth == currentMonth && profile.nextJobNumberSequence >= 1 -> profile.nextJobNumberSequence
+            else -> 1
         }
-        var jobNumber = formatJobNumber(profile.jobNumberPrefix, todayYymmdd, seq)
+        fun numberFor(n: Int) = if (continuous) {
+            com.example.util.V2Prefs.formatContinuousFolio(profile.jobNumberPrefix, n)
+        } else {
+            formatJobNumber(profile.jobNumberPrefix, todayYymmdd, n)
+        }
+        var jobNumber = numberFor(seq)
         while (jobCardDao.getJobByNumberSync(jobNumber) != null) {
             seq++
-            jobNumber = formatJobNumber(profile.jobNumberPrefix, todayYymmdd, seq)
+            jobNumber = numberFor(seq)
         }
 
         val job = JobCardEntity(
@@ -231,11 +237,15 @@ class ShopRepository(
 
         val insertedId = jobCardDao.insertJob(job)
         recordCashDelta(null, job.copy(id = insertedId), job.paymentMode)
-        shopProfileDao.updateMonthlyJobSequence(
-            nextSequence = seq + 1,
-            monthKey = currentMonth,
-            updatedAt = now
-        )
+        if (continuous) {
+            com.example.util.V2Prefs.setNextFolio(appContext, seq + 1)
+        } else {
+            shopProfileDao.updateMonthlyJobSequence(
+                nextSequence = seq + 1,
+                monthKey = currentMonth,
+                updatedAt = now
+            )
+        }
         scheduleBackgroundAutoSync()
         insertedId
     }

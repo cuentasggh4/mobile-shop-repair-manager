@@ -108,4 +108,7 @@
     <string name="v2_upd_downloading">Downloading update...</string>
     <string name="v2_upd_allow">Allow this app to install updates, then go back and tap Download again.</string>
     <string name="v2_upd_failed">The update could not be downloaded. Try again.</string>
+    <string name="v2_folio_continuous">Consecutive number (no date, never restarts)</string>
+    <string name="v2_folio_next">Next order number</string>
+    <string name="v2_folio_hint">Type the number the next order should get, for example to continue the numbering of your old system. If that number already exists, the next free one is used.</string>
 </resources>
