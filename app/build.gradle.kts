@@ -9,11 +9,14 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.afstudio.reparaciondecelulares"
+    // -PlegacyPackage builds the same app under the previous package id so existing installs
+    // can be updated in place and export a backup file.
+    applicationId = if (project.hasProperty("legacyPackage")) "com.aistudio.mobilerepair.kzptqr"
+    else "com.afstudio.reparaciondecelulares"
     minSdk = 24
     targetSdk = 36
-    versionCode = 16
-    versionName = "2.5"
+    versionCode = 17
+    versionName = "2.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

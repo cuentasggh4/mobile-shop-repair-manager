@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="bk_title">Backup file</string>
+    <string name="bk_desc">Save all repairs, inventory, photos and settings in one file (Downloads, Drive, etc.) or restore them from one. Useful to move your data to another install.</string>
+    <string name="bk_export">Export backup</string>
+    <string name="bk_import">Import backup</string>
+    <string name="bk_export_ok">Backup saved</string>
+    <string name="bk_error">Backup error: %1$s</string>
+    <string name="bk_import_confirm_title">Replace current data?</string>
+    <string name="bk_import_confirm_text">All data in this app will be replaced by the backup. The app will restart.</string>
+    <string name="bk_import_yes">Replace</string>
+    <string name="bk_cancel">Cancel</string>
+    <string name="bk_import_ok">Data restored. Restarting…</string>
+</resources>

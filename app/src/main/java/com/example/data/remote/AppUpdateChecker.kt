@@ -168,8 +168,11 @@ object AppUpdateChecker {
             }
             val remoteVersion = cleanVersionName(release.tagName).ifBlank { release.tagName }
             val currentClean = cleanVersionName(currentVersion)
+            // The release carries two APKs: the current package and a "paquete-anterior" bridge build.
+            val isLegacyInstall = com.example.BuildConfig.APPLICATION_ID.contains("aistudio")
             val apkAssetUrl = release.assets
-                .firstOrNull { it.name.endsWith(".apk", ignoreCase = true) && it.browserDownloadUrl.isNotBlank() }
+                .filter { it.name.endsWith(".apk", ignoreCase = true) && it.browserDownloadUrl.isNotBlank() }
+                .firstOrNull { it.name.contains("paquete-anterior", ignoreCase = true) == isLegacyInstall }
                 ?.browserDownloadUrl
 
             if (isRemoteVersionNewer(release.tagName, currentVersion)) {

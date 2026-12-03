@@ -261,6 +261,10 @@ fun SettingsHomeScreen(
                     LanguageCard()
                 }
 
+                item {
+                    BackupCard()
+                }
+
                 // Pickup deadline used by the "ready for pickup" notice
                 item {
                     PickupCard()

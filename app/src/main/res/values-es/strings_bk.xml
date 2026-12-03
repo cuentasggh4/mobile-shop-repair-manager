@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="bk_title">Respaldo en archivo</string>
+    <string name="bk_desc">Guarda todas las reparaciones, inventario, fotos y ajustes en un solo archivo (Descargas, Drive, etc.) o restáuralos desde uno. Sirve para pasar tus datos a otra instalación.</string>
+    <string name="bk_export">Exportar respaldo</string>
+    <string name="bk_import">Importar respaldo</string>
+    <string name="bk_export_ok">Respaldo guardado</string>
+    <string name="bk_error">Error de respaldo: %1$s</string>
+    <string name="bk_import_confirm_title">¿Reemplazar los datos actuales?</string>
+    <string name="bk_import_confirm_text">Todos los datos de esta app se reemplazarán por los del respaldo. La app se reiniciará.</string>
+    <string name="bk_import_yes">Reemplazar</string>
+    <string name="bk_cancel">Cancelar</string>
+    <string name="bk_import_ok">Datos restaurados. Reiniciando…</string>
+</resources>
