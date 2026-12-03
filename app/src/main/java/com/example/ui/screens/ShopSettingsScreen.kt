@@ -72,6 +72,16 @@ fun ShopSettingsScreen(
     var warrantyDays by remember(currentProfile.warrantyDays) { mutableStateOf(currentProfile.warrantyDays.toString()) }
     var terms by remember(currentProfile.termsAndConditions) { mutableStateOf(currentProfile.termsAndConditions) }
     var jobNumberPrefix by remember(currentProfile.jobNumberPrefix) { mutableStateOf(currentProfile.jobNumberPrefix) }
+    var continuousFolio by remember { mutableStateOf(com.example.util.V2Prefs.continuousFolio(context)) }
+    val monthKeyNow = remember { SimpleDateFormat("yyMM", Locale.US).format(Date()) }
+    val monthlyNext = if (currentProfile.lastJobMonth == monthKeyNow && currentProfile.nextJobNumberSequence >= 1) {
+        currentProfile.nextJobNumberSequence
+    } else 1
+    var nextFolioText by remember(currentProfile.nextJobNumberSequence, currentProfile.lastJobMonth) {
+        mutableStateOf(
+            (if (com.example.util.V2Prefs.continuousFolio(context)) com.example.util.V2Prefs.nextFolio(context) else monthlyNext).toString()
+        )
+    }
     var preferredWhatsAppPackage by remember(currentProfile.preferredWhatsAppPackage) { mutableStateOf(currentProfile.preferredWhatsAppPackage) }
 
     BackHandler {
@@ -211,27 +221,44 @@ fun ShopSettingsScreen(
                             testTag = "input_job_prefix"
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        val previewJobNumber = remember(
-                            jobNumberPrefix,
-                            currentProfile.lastJobMonth,
-                            currentProfile.nextJobNumberSequence
-                        ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(
+                                checked = continuousFolio,
+                                onCheckedChange = {
+                                    continuousFolio = it
+                                    nextFolioText = (if (it) com.example.util.V2Prefs.nextFolio(context) else monthlyNext).toString()
+                                }
+                            )
+                            Text(
+                                text = stringResource(R.string.v2_folio_continuous),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        AppTextField(
+                            value = nextFolioText,
+                            onValueChange = { nextFolioText = it.filter { c -> c.isDigit() }.take(9) },
+                            label = stringResource(R.string.v2_folio_next),
+                            modifier = Modifier.fillMaxWidth(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            testTag = "input_next_folio"
+                        )
+                        Text(
+                            text = stringResource(R.string.v2_folio_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val previewSeq = nextFolioText.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                        val previewJobNumber = if (continuousFolio) {
+                            com.example.util.V2Prefs.formatContinuousFolio(jobNumberPrefix, previewSeq)
+                        } else {
                             val cleanPrefix = jobNumberPrefix.trim()
                                 .replace(Regex("\\s+"), "-")
                                 .trim('-')
                                 .ifBlank { "JOB" }
-                            val now = System.currentTimeMillis()
-                            val currentMonth = SimpleDateFormat("yyMM", Locale.US).format(Date(now))
-                            val todayYymmdd = SimpleDateFormat("yyMMdd", Locale.US).format(Date(now))
-                            val nextSeq = if (
-                                currentProfile.lastJobMonth == currentMonth &&
-                                currentProfile.nextJobNumberSequence >= 1
-                            ) {
-                                currentProfile.nextJobNumberSequence
-                            } else {
-                                1
-                            }
-                            "$cleanPrefix-$todayYymmdd-${String.format(Locale.US, "%03d", nextSeq)}"
+                            val todayYymmdd = SimpleDateFormat("yyMMdd", Locale.US).format(Date())
+                            "$cleanPrefix-$todayYymmdd-${String.format(Locale.US, "%03d", previewSeq)}"
                         }
                         Text(
                             text = stringResource(R.string.job_prefix_preview, previewJobNumber),
@@ -334,8 +361,13 @@ fun ShopSettingsScreen(
                             val cleanedPrefix = jobNumberPrefix.trim()
                                 .replace(Regex("\\s+"), "-")
                                 .trim('-')
-                                .ifBlank { "JOB" }
+                                .let { if (continuousFolio) it else it.ifBlank { "JOB" } }
+                            val chosenNext = (nextFolioText.toIntOrNull() ?: 1).coerceAtLeast(1)
+                            com.example.util.V2Prefs.setContinuousFolio(context, continuousFolio)
+                            if (continuousFolio) com.example.util.V2Prefs.setNextFolio(context, chosenNext)
                             val updated = currentProfile.copy(
+                                nextJobNumberSequence = if (continuousFolio) currentProfile.nextJobNumberSequence else chosenNext,
+                                lastJobMonth = if (continuousFolio) currentProfile.lastJobMonth else monthKeyNow,
                                 shopName = shopName.trim().ifBlank { "Mobile Repair Shop" },
                                 tagline = tagline.trim(),
                                 contactPhone = phone.trim(),
