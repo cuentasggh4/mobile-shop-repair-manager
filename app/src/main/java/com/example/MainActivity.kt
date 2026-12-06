@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
                         AppScreen.IPHONE_QUOTER -> IphoneQuoterScreen(viewModel = viewModel)
                         AppScreen.INSIGHTS -> InsightsScreen(viewModel = viewModel)
                         AppScreen.DONORS -> DonorScreen(viewModel = viewModel)
+                        AppScreen.CUSTOMERS -> CustomersScreen(viewModel = viewModel)
                     }
                 }
 

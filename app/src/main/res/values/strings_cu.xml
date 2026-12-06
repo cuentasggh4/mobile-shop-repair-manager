@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="cu_title">Customers</string>
+    <string name="cu_count">%1$d customers</string>
+    <string name="cu_add">New customer</string>
+    <string name="cu_edit">Edit customer</string>
+    <string name="cu_search">Search by name or phone</string>
+    <string name="cu_empty">No customers yet. Tap + to register one.</string>
+    <string name="cu_orders">%1$d orders</string>
+    <string name="cu_no_orders">No orders yet</string>
+    <string name="cu_due">owes %1$s</string>
+    <string name="cu_new_order">New repair order</string>
+    <string name="cu_duplicate">A customer with this phone or name already exists.</string>
+    <string name="cu_delete_title">Delete customer?</string>
+    <string name="cu_delete_text">%1$s will be removed from the directory.</string>
+    <string name="cu_name">Name *</string>
+    <string name="cu_phone">Phone / WhatsApp</string>
+    <string name="cu_email">Email</string>
+    <string name="cu_address">Address</string>
+    <string name="cu_notes">Notes</string>
+    <string name="cu_save">Save</string>
+</resources>

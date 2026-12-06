@@ -86,7 +86,7 @@ fun NewJobScreen(
 ) {
     val context = LocalContext.current
     val profile by viewModel.shopProfile.collectAsStateWithLifecycle()
-    val khataCustomers by viewModel.khataCustomers.collectAsStateWithLifecycle()
+    val khataCustomers by viewModel.customerPickList.collectAsStateWithLifecycle()
     var showCustomerSuggestions by rememberSaveable { mutableStateOf(false) }
     val shopColors = ShopTheme.colors
 

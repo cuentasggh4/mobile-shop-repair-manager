@@ -10,6 +10,7 @@ import com.example.data.dao.JobCardDao
 import com.example.data.dao.ShopProfileDao
 import com.example.data.dao.StoreDao
 import com.example.data.entity.CashMovementEntity
+import com.example.data.entity.CustomerEntity
 import com.example.data.entity.InventoryPartEntity
 import com.example.data.entity.IphonePriceEntity
 import com.example.data.entity.JobCardEntity
@@ -31,9 +32,10 @@ import com.example.data.entity.SupplierEntity
         PurchaseEntity::class,
         CashMovementEntity::class,
         PriceItemEntity::class,
-        IphonePriceEntity::class
+        IphonePriceEntity::class,
+        CustomerEntity::class
     ],
-    version = 13,
+    version = 14,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -190,6 +192,18 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v14: customers registered without a repair order.
+        val MIGRATION_13_14 = object : androidx.room.migration.Migration(13, 14) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `customers` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`name` TEXT NOT NULL, `phone` TEXT NOT NULL, `email` TEXT NOT NULL, " +
+                        "`address` TEXT NOT NULL, `notes` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -199,7 +213,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "mobile_repair_shop.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                  .fallbackToDestructiveMigration()
                  .build()
                 INSTANCE = instance

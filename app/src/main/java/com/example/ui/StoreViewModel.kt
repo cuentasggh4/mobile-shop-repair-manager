@@ -11,6 +11,7 @@ import com.example.data.database.AppDatabase
 import com.example.data.entity.CashMovementEntity
 import com.example.data.entity.InventoryPartEntity
 import com.example.data.entity.SaleEntity
+import com.example.data.entity.CustomerEntity
 import com.example.data.entity.SupplierEntity
 import com.example.data.repository.CartLine
 import com.example.data.repository.NotEnoughStockException
@@ -97,6 +98,14 @@ class StoreViewModel(application: Application) : AndroidViewModel(application) {
 
     fun deletePart(part: InventoryPartEntity) = launchSafely {
         repository.deletePart(part)
+    }
+
+    fun saveCustomer(customer: CustomerEntity) = launchSafely {
+        repository.saveCustomer(customer)
+    }
+
+    fun deleteCustomer(customer: CustomerEntity) = launchSafely {
+        repository.deleteCustomer(customer)
     }
 
     fun saveSupplier(supplier: SupplierEntity) = launchSafely {

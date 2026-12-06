@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import com.example.data.entity.CashMovementEntity
+import com.example.data.entity.CustomerEntity
 import com.example.data.entity.InventoryPartEntity
 import com.example.data.entity.IphonePriceEntity
 import com.example.data.entity.PriceItemEntity
@@ -18,6 +19,19 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface StoreDao {
+
+    // --- Customers ---
+    @Query("SELECT * FROM customers ORDER BY name COLLATE NOCASE ASC")
+    fun getAllCustomers(): Flow<List<CustomerEntity>>
+
+    @Insert
+    suspend fun insertCustomer(customer: CustomerEntity): Long
+
+    @Update
+    suspend fun updateCustomer(customer: CustomerEntity)
+
+    @Delete
+    suspend fun deleteCustomer(customer: CustomerEntity)
 
     // --- Suppliers ---
     @Query("SELECT * FROM suppliers ORDER BY name COLLATE NOCASE ASC")

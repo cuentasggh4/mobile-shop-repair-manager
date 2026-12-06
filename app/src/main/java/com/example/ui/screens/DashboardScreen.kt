@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Clear
@@ -240,6 +241,18 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = Icons.Default.Storefront,
                                 contentDescription = stringResource(R.string.store_title),
+                                tint = shopColors.topBarContent
+                            )
+                        }
+                        IconButton(
+                            onClick = { viewModel.navigateTo(AppScreen.CUSTOMERS) },
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)
+                                .testTag("topbar_customers_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.People,
+                                contentDescription = stringResource(R.string.cu_title),
                                 tint = shopColors.topBarContent
                             )
                         }

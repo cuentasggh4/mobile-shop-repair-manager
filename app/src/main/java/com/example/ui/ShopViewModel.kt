@@ -22,6 +22,7 @@ import com.example.data.model.CustomerKhataSummary
 import com.example.data.model.IntakeChecklist
 import com.example.data.model.RepairStage
 import com.example.data.model.buildCustomerKhataList
+import com.example.data.model.normalizeKhataKey
 import com.example.data.preferences.AppPreferences
 import com.example.data.preferences.AppPalette
 import com.example.data.preferences.AppThemeMode
@@ -64,7 +65,8 @@ enum class AppScreen {
     QUOTER,
     INSIGHTS,
     DONORS,
-    IPHONE_QUOTER
+    IPHONE_QUOTER,
+    CUSTOMERS
 }
 
 data class DashboardKpis(
@@ -419,6 +421,33 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         .combine(MutableStateFlow(Unit)) { jobs, _ -> buildCustomerKhataList(jobs) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val registeredCustomers: StateFlow<List<com.example.data.entity.CustomerEntity>> =
+        AppDatabase.getInstance(getApplication<Application>()).storeDao().getAllCustomers()
+            .catch { emit(emptyList()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Customers with repair history plus customers registered on their own (no jobs yet). */
+    val customerPickList: StateFlow<List<CustomerKhataSummary>> = combine(khataCustomers, registeredCustomers) { khata, registered ->
+        val known = khata.map { it.customerKey }.toHashSet()
+        val extra = registered
+            .filter { normalizeKhataKey(it.name, it.phone) !in known }
+            .map {
+                CustomerKhataSummary(
+                    customerKey = normalizeKhataKey(it.name, it.phone),
+                    customerName = it.name,
+                    customerPhone = it.phone,
+                    totalJobsCount = 0,
+                    totalBilled = 0.0,
+                    totalPaid = 0.0,
+                    totalPendingDue = 0.0,
+                    unpaidJobsCount = 0,
+                    lastVisitAt = it.createdAt,
+                    jobs = emptyList()
+                )
+            }
+        khata + extra
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val filteredKhataCustomers: StateFlow<List<CustomerKhataSummary>> = combine(
         khataCustomers,
         _khataSearchQuery,
@@ -499,6 +528,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
             AppScreen.NEW_JOB,
             AppScreen.JOB_DETAIL,
             AppScreen.KHATA_BOOK,
+            AppScreen.CUSTOMERS,
             AppScreen.STORE_HUB,
             AppScreen.SETTINGS_HOME -> {
                 currentScreen = AppScreen.DASHBOARD

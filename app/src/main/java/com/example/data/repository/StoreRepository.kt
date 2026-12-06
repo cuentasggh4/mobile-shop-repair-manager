@@ -10,6 +10,7 @@ import com.example.data.entity.PriceItemEntity
 import com.example.data.entity.PurchaseEntity
 import com.example.data.entity.SaleEntity
 import com.example.data.entity.SaleItemEntity
+import com.example.data.entity.CustomerEntity
 import com.example.data.entity.SupplierEntity
 import com.example.data.model.RepairStage
 import kotlinx.coroutines.Dispatchers
@@ -212,6 +213,15 @@ class StoreRepository(private val db: AppDatabase) {
         }
     }
     val suppliers: Flow<List<SupplierEntity>> = store.getAllSuppliers()
+    val customers: Flow<List<CustomerEntity>> = store.getAllCustomers()
+
+    suspend fun saveCustomer(customer: CustomerEntity) = withContext(Dispatchers.IO) {
+        if (customer.id == 0L) store.insertCustomer(customer) else store.updateCustomer(customer)
+    }
+
+    suspend fun deleteCustomer(customer: CustomerEntity) = withContext(Dispatchers.IO) {
+        store.deleteCustomer(customer)
+    }
     val allJobs: Flow<List<JobCardEntity>> = jobs.getAllJobs()
 
     fun salesBetween(from: Long, to: Long) = store.getSalesBetween(from, to)

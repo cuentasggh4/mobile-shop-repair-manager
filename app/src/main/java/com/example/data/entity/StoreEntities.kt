@@ -93,3 +93,16 @@ data class IphonePriceEntity(
     val discountable: Boolean = true,
     val sortOrder: Int = 0
 )
+
+/** A customer registered directly from the Customers module (without needing a repair order). */
+@Entity(tableName = "customers")
+data class CustomerEntity(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val name: String,
+    val phone: String = "",
+    val email: String = "",
+    val address: String = "",
+    val notes: String = "",
+    val createdAt: Long = System.currentTimeMillis()
+)
