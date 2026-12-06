@@ -19,4 +19,7 @@
     <string name="cu_address">Dirección</string>
     <string name="cu_notes">Notas</string>
     <string name="cu_save">Guardar</string>
+    <string name="dv_sig_title">Firma de quien recibe el equipo</string>
+    <string name="dv_sig_hint">La persona que recibe el dispositivo debe firmar para confirmar la entrega.</string>
+    <string name="dv_sig_required">Se requiere la firma de quien recibe para entregar.</string>
 </resources>

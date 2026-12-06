@@ -490,7 +490,9 @@ object ReceiptPdfGenerator {
             }
 
             // 9. Signatures Footer (Ensure non-overlapping placement at bottom of final page)
-            val signatureBitmap = SignatureCodec.decode(job.signatureData)
+            val signatureBitmap = SignatureCodec.decode(
+                if (job.stage == RepairStage.DELIVERED && job.deliverySignature.isNotBlank()) job.deliverySignature else job.signatureData
+            )
             ensureSpace(if (signatureBitmap != null) 96f else 54f)
             val sigLineY = PAGE_HEIGHT - 44f
             val sigWidth = 140f

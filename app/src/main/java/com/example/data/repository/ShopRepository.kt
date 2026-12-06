@@ -313,7 +313,8 @@ class ShopRepository(
         pickedUpByOriginalCustomer: Boolean,
         recipientName: String,
         recipientPhone: String,
-        deliveryNote: String = ""
+        deliveryNote: String = "",
+        deliverySignature: String = ""
     ) = withContext(Dispatchers.IO) {
         val existing = jobCardDao.getJobByIdSync(jobId) ?: return@withContext
         val profile = shopProfileDao.getShopProfileSync()
@@ -362,6 +363,7 @@ class ShopRepository(
             recipientName = if (pickedUpByOriginalCustomer) "" else recipientName.trim(),
             recipientPhone = if (pickedUpByOriginalCustomer) "" else recipientPhone.trim(),
             deliveredAt = now,
+            deliverySignature = deliverySignature,
             warrantyUntil = warrantyEnd(existing, now),
             statusLogsJson = Converters.serializeStatusLogs(currentLogs),
             updatedAt = now

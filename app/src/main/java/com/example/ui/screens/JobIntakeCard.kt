@@ -29,7 +29,8 @@ import com.example.util.SignatureCodec
 fun JobIntakeCard(job: JobCardEntity) {
     val marks = remember(job.damageMarks) { DamageMarks.parse(job.damageMarks) }
     val signature = remember(job.signatureData) { SignatureCodec.decode(job.signatureData) }
-    if (marks.isEmpty() && signature == null && job.unlockPattern.isBlank()) return
+    val deliverySig = remember(job.deliverySignature) { SignatureCodec.decode(job.deliverySignature) }
+    if (marks.isEmpty() && signature == null && job.unlockPattern.isBlank() && deliverySig == null) return
 
     StoreCard {
         Text(
@@ -67,6 +68,25 @@ fun JobIntakeCard(job: JobCardEntity) {
             Image(
                 bitmap = signature.asImageBitmap(),
                 contentDescription = stringResource(R.string.sig_title),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(100.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.White)
+            )
+        }
+        if (deliverySig != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.dv_sig_title),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(4.dp))
+            Image(
+                bitmap = deliverySig.asImageBitmap(),
+                contentDescription = stringResource(R.string.dv_sig_title),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxWidth()

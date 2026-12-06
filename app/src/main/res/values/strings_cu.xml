@@ -19,4 +19,7 @@
     <string name="cu_address">Address</string>
     <string name="cu_notes">Notes</string>
     <string name="cu_save">Save</string>
+    <string name="dv_sig_title">Receiver signature</string>
+    <string name="dv_sig_hint">The person receiving the device must sign to confirm delivery.</string>
+    <string name="dv_sig_required">The receiver signature is required to deliver.</string>
 </resources>

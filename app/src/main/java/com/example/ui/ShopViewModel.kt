@@ -780,6 +780,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         recipientName: String,
         recipientPhone: String,
         deliveryNote: String = "",
+        deliverySignature: String = "",
         onSuccess: () -> Unit = {}
     ) {
         val id = selectedJobId ?: return
@@ -794,7 +795,8 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                     pickedUpByOriginalCustomer = pickedUpByOriginalCustomer,
                     recipientName = recipientName,
                     recipientPhone = recipientPhone,
-                    deliveryNote = deliveryNote
+                    deliveryNote = deliveryNote,
+                    deliverySignature = deliverySignature
                 )
                 showDeliveryHandoverDialog = false
                 if (com.example.util.V2Prefs.waAutoPrompt(getApplication())) {

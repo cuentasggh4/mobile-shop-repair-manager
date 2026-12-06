@@ -50,6 +50,7 @@ import com.example.ui.ShopViewModel
 import com.example.ui.UpdateCheckUiState
 import com.example.ui.components.WhatsAppPreviewDialog
 import com.example.ui.screens.CashRegisterScreen
+import com.example.ui.screens.CustomersScreen
 import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.InventoryScreen
 import com.example.ui.screens.JobDetailScreen

@@ -589,7 +589,7 @@ fun JobDetailScreen(
                 }
 
                 // Card 8: Parts used from inventory
-                if (job.damageMarks.isNotBlank() || job.signatureData.isNotBlank() || job.unlockPattern.isNotBlank()) {
+                if (job.damageMarks.isNotBlank() || job.signatureData.isNotBlank() || job.unlockPattern.isNotBlank() || job.deliverySignature.isNotBlank()) {
                     item {
                         JobIntakeCard(job = job)
                     }
@@ -704,7 +704,7 @@ fun JobDetailScreen(
                 viewModel.pendingDeliveryNote = ""
                 viewModel.showDeliveryHandoverDialog = false
             },
-            onConfirm = { finalCost, discount, isPaid, paymentMode, pickedUpBySelf, recName, recPhone, deliveryNote ->
+            onConfirm = { finalCost, discount, isPaid, paymentMode, pickedUpBySelf, recName, recPhone, deliveryNote, deliverySig ->
                 viewModel.pendingDeliveryNote = ""
                 viewModel.completeJobAndDeliver(
                     finalCost = finalCost,
@@ -715,6 +715,7 @@ fun JobDetailScreen(
                     recipientName = recName,
                     recipientPhone = recPhone,
                     deliveryNote = deliveryNote,
+                    deliverySignature = deliverySig,
                     onSuccess = {
                         Toast.makeText(context, context.getString(R.string.job_delivered_success), Toast.LENGTH_SHORT).show()
                     }
@@ -1197,7 +1198,8 @@ private fun DeliveryHandoverDialog(
         pickedUpByOriginalCustomer: Boolean,
         recipientName: String,
         recipientPhone: String,
-        deliveryNote: String
+        deliveryNote: String,
+        deliverySignature: String
     ) -> Unit
 ) {
     val context = LocalContext.current
@@ -1213,6 +1215,7 @@ private fun DeliveryHandoverDialog(
     var recipientPhone by rememberSaveable(job.id) { mutableStateOf(job.recipientPhone) }
     var deliveryNote by rememberSaveable(job.id, initialDeliveryNote) { mutableStateOf(initialDeliveryNote) }
 
+    var deliverySig by remember(job.id) { mutableStateOf("") }
     var nameError by rememberSaveable(job.id) { mutableStateOf(false) }
     var phoneError by rememberSaveable(job.id) { mutableStateOf(false) }
 
@@ -1466,6 +1469,19 @@ private fun DeliveryHandoverDialog(
                     label = stringResource(R.string.handover_delivery_note),
                     testTag = "delivery_note_input"
                 )
+
+                Text(
+                    text = stringResource(R.string.dv_sig_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.dv_sig_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                com.example.ui.components.SignaturePad(onChange = { deliverySig = it })
             }
         },
         confirmButton = {
@@ -1499,6 +1515,10 @@ private fun DeliveryHandoverDialog(
                         }
                         if (hasErr) return@Button
                     }
+                    if (deliverySig.isBlank()) {
+                        Toast.makeText(context, context.getString(R.string.dv_sig_required), Toast.LENGTH_LONG).show()
+                        return@Button
+                    }
                     discountGate.require(validatedDiscount, job.discount) {
                         onConfirm(
                             validatedFinalCost,
@@ -1508,7 +1528,8 @@ private fun DeliveryHandoverDialog(
                             pickedUpBySelf,
                             recipientName,
                             recipientPhone,
-                            deliveryNote
+                            deliveryNote,
+                            deliverySig
                         )
                     }
                 },
